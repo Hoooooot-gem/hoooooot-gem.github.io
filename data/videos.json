@@ -2,8 +2,18 @@
   "ok": true,
   "mid": "3707026240702873",
   "source": "snapshot",
-  "updatedAt": "2026-11-28T19:55:35.474Z",
+  "updatedAt": "2026-11-29T20:25:56.147Z",
   "videos": [
+    {
+      "bvid": "BV1GZ15zfEte",
+      "title": "【杜比视界】惠院80周年特别视频",
+      "cover": "https://i1.hdslb.com/bfs/archive/f75bceacd93164da2b7293d06af8c3092e92249d.jpg",
+      "coverThumb": "https://i1.hdslb.com/bfs/archive/f75bceacd93164da2b7293d06af8c3092e92249d.jpg@480w_270h_1c",
+      "url": "https://www.bilibili.com/video/BV1GZ15zfEte",
+      "pubdate": 1795919372,
+      "duration": "03:08",
+      "views": 24
+    },
     {
       "bvid": "BV1hk14ztEvt",
       "title": "【杜比视界】你见过这样的惠院吗？",
@@ -12,7 +22,7 @@
       "url": "https://www.bilibili.com/video/BV1hk14ztEvt",
       "pubdate": 1795800506,
       "duration": "01:17",
-      "views": 100
+      "views": 104
     },
     {
       "bvid": "BV1fwsU6aEUP",
@@ -53,16 +63,6 @@
       "pubdate": 1791206236,
       "duration": "00:34",
       "views": 157
-    },
-    {
-      "bvid": "BV1xJhf6pEwj",
-      "title": "【4K 杜比视界】生活本身不就是电影吗？",
-      "cover": "https://i2.hdslb.com/bfs/archive/97ede5640ae1289c82250892fefd93128e516935.jpg",
-      "coverThumb": "https://i2.hdslb.com/bfs/archive/97ede5640ae1289c82250892fefd93128e516935.jpg@480w_270h_1c",
-      "url": "https://www.bilibili.com/video/BV1xJhf6pEwj",
-      "pubdate": 1790182545,
-      "duration": "02:36",
-      "views": 50
     }
   ]
 }
