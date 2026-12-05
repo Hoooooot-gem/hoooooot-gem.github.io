@@ -2,7 +2,7 @@
   "ok": true,
   "mid": "3707026240702873",
   "source": "snapshot",
-  "updatedAt": "2026-12-04T20:42:43.022Z",
+  "updatedAt": "2026-12-05T07:33:12.864Z",
   "videos": [
     {
       "bvid": "BV1GZ15zfEte",
@@ -12,7 +12,7 @@
       "url": "https://www.bilibili.com/video/BV1GZ15zfEte",
       "pubdate": 1795919372,
       "duration": "03:08",
-      "views": 58
+      "views": 60
     },
     {
       "bvid": "BV1hk14ztEvt",
@@ -62,7 +62,7 @@
       "url": "https://www.bilibili.com/video/BV1ciHx6cENf",
       "pubdate": 1791206236,
       "duration": "00:34",
-      "views": 157
+      "views": 158
     }
   ]
 }
