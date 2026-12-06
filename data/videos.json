@@ -2,8 +2,38 @@
   "ok": true,
   "mid": "3707026240702873",
   "source": "snapshot",
-  "updatedAt": "2026-11-08T13:15:05.227Z",
+  "updatedAt": "2026-12-06T07:20:22.316Z",
   "videos": [
+    {
+      "bvid": "BV1GZ15zfEte",
+      "title": "【杜比视界】惠院80周年特别视频",
+      "cover": "https://i1.hdslb.com/bfs/archive/f75bceacd93164da2b7293d06af8c3092e92249d.jpg",
+      "coverThumb": "https://i1.hdslb.com/bfs/archive/f75bceacd93164da2b7293d06af8c3092e92249d.jpg@480w_270h_1c",
+      "url": "https://www.bilibili.com/video/BV1GZ15zfEte",
+      "pubdate": 1795919372,
+      "duration": "03:08",
+      "views": 60
+    },
+    {
+      "bvid": "BV1hk14ztEvt",
+      "title": "【杜比视界】你见过这样的惠院吗？",
+      "cover": "https://i0.hdslb.com/bfs/archive/c14843973b4e22e9a461af140de42a57d597c49f.jpg",
+      "coverThumb": "https://i0.hdslb.com/bfs/archive/c14843973b4e22e9a461af140de42a57d597c49f.jpg@480w_270h_1c",
+      "url": "https://www.bilibili.com/video/BV1hk14ztEvt",
+      "pubdate": 1795800506,
+      "duration": "01:17",
+      "views": 106
+    },
+    {
+      "bvid": "BV1fwsU6aEUP",
+      "title": "【原创音乐】Hoooooot - Non Omnis Moriar",
+      "cover": "https://i2.hdslb.com/bfs/archive/881170b5cec17028af5cd41999d986d57798caeb.jpg",
+      "coverThumb": "https://i2.hdslb.com/bfs/archive/881170b5cec17028af5cd41999d986d57798caeb.jpg@480w_270h_1c",
+      "url": "https://www.bilibili.com/video/BV1fwsU6aEUP",
+      "pubdate": 1794992400,
+      "duration": "05:53",
+      "views": 107
+    },
     {
       "bvid": "BV1aony6vEo1",
       "title": "【4K60杜比视界】🦅在天空翱翔是什么感觉？",
@@ -12,7 +42,7 @@
       "url": "https://www.bilibili.com/video/BV1aony6vEo1",
       "pubdate": 1792655166,
       "duration": "02:39",
-      "views": 70
+      "views": 75
     },
     {
       "bvid": "BV18tp764EdS",
@@ -22,7 +52,7 @@
       "url": "https://www.bilibili.com/video/BV18tp764EdS",
       "pubdate": 1791693000,
       "duration": "10:26",
-      "views": 60
+      "views": 64
     },
     {
       "bvid": "BV1ciHx6cENf",
@@ -32,37 +62,7 @@
       "url": "https://www.bilibili.com/video/BV1ciHx6cENf",
       "pubdate": 1791206236,
       "duration": "00:34",
-      "views": 156
-    },
-    {
-      "bvid": "BV1xJhf6pEwj",
-      "title": "【4K 杜比视界】生活本身不就是电影吗？",
-      "cover": "https://i2.hdslb.com/bfs/archive/97ede5640ae1289c82250892fefd93128e516935.jpg",
-      "coverThumb": "https://i2.hdslb.com/bfs/archive/97ede5640ae1289c82250892fefd93128e516935.jpg@480w_270h_1c",
-      "url": "https://www.bilibili.com/video/BV1xJhf6pEwj",
-      "pubdate": 1790182545,
-      "duration": "02:36",
-      "views": 49
-    },
-    {
-      "bvid": "BV1dz8r6QEvg",
-      "title": "【杜比视界】在香港，我竟然拍到了这些……",
-      "cover": "https://i0.hdslb.com/bfs/archive/539000471704c17f55b5fbe2330690f7fce66eb3.jpg",
-      "coverThumb": "https://i0.hdslb.com/bfs/archive/539000471704c17f55b5fbe2330690f7fce66eb3.jpg@480w_270h_1c",
-      "url": "https://www.bilibili.com/video/BV1dz8r6QEvg",
-      "pubdate": 1787400000,
-      "duration": "02:08",
-      "views": 207
-    },
-    {
-      "bvid": "BV1Etb96RE3p",
-      "title": "【杜比视界】毕业旅行，我选择了……",
-      "cover": "https://i0.hdslb.com/bfs/archive/c2c60376221bc69c7b4eec6f0647c891f3c19afc.jpg",
-      "coverThumb": "https://i0.hdslb.com/bfs/archive/c2c60376221bc69c7b4eec6f0647c891f3c19afc.jpg@480w_270h_1c",
-      "url": "https://www.bilibili.com/video/BV1Etb96RE3p",
-      "pubdate": 1787146694,
-      "duration": "27:43",
-      "views": 188
+      "views": 158
     }
   ]
 }
