@@ -1,41 +1,35 @@
 /* ============================================================
-   css/tool-shell.css — 工具子页统一外壳（顶栏 / 底栏 / 版式基线）
+   css/tool-shell.css — 工具页统一外壳（顶栏 / 底栏 / 版式基线）
    ------------------------------------------------------------
-   适用页面：
-     · /tools/2026/Palette/   智能调色板
-     · /proj/2026/TP/         打字练习
-
-   设计约定：
-   1. 与主页同一套 Apple 语汇：白底、#1d1d1f 墨色、#6e6e73 次级、
-      #d2d2d7 细线，靠字阶与留白建立层次，不使用彩色装饰。
-   2. 顶栏为毛玻璃 sticky bar，底栏为页脚 bar；两者在三个页面
-      结构完全一致，只有当前页的 tab 高亮不同。
-   3. 本文件只提供外壳与通用组件；各工具的专属版式放在页面
-      自己的 <style> 里，避免互相污染。
-   4. 不覆盖任何工具原有的 id / class，交互逻辑零改动。
+   适用：/tools/2026/Palette · /proj/2026/TP · /tools/2026/LUT
+   1. 令牌全部继承 css/style.css（--c-* / --r-* / --fs-* / --s-*），
+      本文件只把旧名 --ts-* 映射过去，页面内联样式无需改写。
+   2. 顶栏是浅色毛玻璃 sticky bar（液态玻璃光学层不动）；
+      主操作按钮为实心品牌蓝，次要操作为描边按钮。
+   3. 不覆盖任何工具原有的 id / class，交互逻辑零改动。
    ============================================================ */
 
-/* ---------- 1. 设计变量 ---------- */
+/* ---------- 1. 变量映射 ---------- */
 
 :root {
-    --ts-bg: #ffffff;
-    --ts-ink: #1d1d1f;
-    --ts-ink-2: #6e6e73;
-    --ts-ink-3: #86868b;
-    --ts-ink-4: #a1a1a6;
-    --ts-line: #e6e6ea;
-    --ts-line-strong: #d2d2d7;
-    --ts-surface: #f5f5f7;
-    --ts-surface-2: #fafafa;
-    --ts-bar: rgba(255, 255, 255, 0.72);
-    --ts-radius-xl: 26px;
-    --ts-radius-lg: 20px;
-    --ts-radius-md: 14px;
+    --ts-bg: var(--c-white);
+    --ts-ink: var(--c-ink);
+    --ts-ink-2: var(--c-mute);
+    --ts-ink-3: var(--c-mute);
+    --ts-ink-4: #A6A6A6;
+    --ts-line: var(--c-line);
+    --ts-line-strong: var(--c-line);
+    --ts-surface: var(--c-surface);
+    --ts-surface-2: #FAFAFA;
+    --ts-bar: rgba(255, 255, 255, 0.78);
+    --ts-radius-xl: var(--r-card);
+    --ts-radius-lg: var(--r-card-sm);
+    --ts-radius-md: var(--r-media);
     --ts-radius-sm: 10px;
-    --ts-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --ts-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 30px 60px -44px rgba(0, 0, 0, 0.28);
+    --ts-ease: var(--ease-out);
+    --ts-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03);
     --ts-bar-h: 58px;
-    --ts-mono: 'SF Mono', ui-monospace, 'CustomFont', 'Menlo', 'Consolas', monospace;
+    --ts-mono: 'Inter', 'SF Mono', ui-monospace, 'Menlo', 'Consolas', monospace;
 }
 
 /* ---------- 2. 页面外壳 ---------- */
@@ -45,9 +39,9 @@ body.tool {
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
-    background: var(--ts-bg);
-    color: var(--ts-ink);
-    font-family: var(--font-family);
+    background: var(--c-white);
+    color: var(--c-ink);
+    font-family: var(--font-ui);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -57,26 +51,26 @@ body.tool > main {
     width: 100%;
 }
 
-/* style.css 里的全局链接悬停会整体降透明度，工具页改为颜色过渡 */
 body.tool a:hover {
     opacity: 1;
 }
 
 body.tool ::selection {
-    background: rgba(29, 29, 31, 0.14);
+    background: var(--c-brand-tint);
+    color: var(--c-ink);
 }
 
-/* 键盘焦点统一为细描边，鼠标点击不出现 */
+/* 键盘焦点统一为品牌蓝描边，鼠标点击不出现 */
 body.tool a:focus-visible,
 body.tool button:focus-visible,
 body.tool [tabindex]:focus-visible,
 body.tool input:focus-visible,
 body.tool textarea:focus-visible {
-    outline: 2px solid rgba(29, 29, 31, 0.5);
-    outline-offset: 3px;
+    outline: 2px solid var(--c-brand);
+    outline-offset: 2px;
 }
 
-/* ---------- 3. 顶栏 ---------- */
+/* ---------- 3. 顶栏（浅色毛玻璃） ---------- */
 
 .appbar {
     position: sticky;
@@ -95,14 +89,13 @@ body.tool textarea:focus-visible {
 }
 
 .appbar-in {
-    max-width: 1180px;
+    width: min(calc(100% - var(--side) * 2), var(--max-width));
     height: var(--ts-bar-h);
-    margin: 0 auto;
-    padding: 0 clamp(16px, 4vw, 40px);
+    margin-inline: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 18px;
+    gap: var(--s-3);
 }
 
 .brand-cluster {
@@ -116,7 +109,7 @@ body.tool textarea:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--ts-ink);
+    color: var(--c-ink);
     text-decoration: none;
     flex-shrink: 0;
 }
@@ -128,62 +121,63 @@ body.tool textarea:focus-visible {
 }
 
 .brand-name {
+    font-family: var(--font-display);
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     letter-spacing: -0.01em;
     white-space: nowrap;
 }
 
 .brand-sep {
-    color: #c7c7cc;
+    color: var(--c-line);
     font-size: 0.8125rem;
     flex-shrink: 0;
 }
 
 .brand-page {
-    font-size: 0.8125rem;
-    color: var(--ts-ink-2);
+    font-size: var(--fs-caption);
+    color: var(--c-mute);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-/* 中部分段控件：三个工具之间快速切换 */
+/* 中部分段控件 */
 .tabs {
     display: inline-flex;
     align-items: center;
     gap: 2px;
     padding: 3px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.045);
-    border: 1px solid rgba(0, 0, 0, 0.04);
+    border-radius: var(--r-pill);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
 }
 
 .tab {
     display: inline-flex;
     align-items: center;
-    height: 30px;
+    height: 32px;
     padding: 0 16px;
-    border-radius: 999px;
-    font-size: 0.8125rem;
-    font-weight: 500;
+    border-radius: var(--r-pill);
+    font-size: var(--fs-caption);
+    font-weight: var(--font-weight-medium);
     letter-spacing: 0.01em;
-    color: #48484d;
+    color: var(--c-mute);
     text-decoration: none;
     white-space: nowrap;
-    transition: background 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .tab:hover {
-    color: var(--ts-ink);
-    background: rgba(0, 0, 0, 0.05);
+    color: var(--c-ink);
+    background: rgba(0, 0, 0, 0.04);
 }
 
+/* 当前工具：品牌蓝实心，作为位置提示 */
 .tab.is-active,
 .tab.is-active:hover {
-    background: var(--ts-ink);
-    color: #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    background: var(--c-brand);
+    color: var(--c-white);
 }
 
 .home-link {
@@ -191,9 +185,9 @@ body.tool textarea:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--ts-ink-2);
+    font-size: var(--fs-caption);
+    font-weight: var(--font-weight-medium);
+    color: var(--c-mute);
     text-decoration: none;
     white-space: nowrap;
     transition: color 0.2s ease;
@@ -206,7 +200,7 @@ body.tool textarea:focus-visible {
 }
 
 .home-link:hover {
-    color: var(--ts-ink);
+    color: var(--c-brand);
 }
 
 .home-link:hover svg {
@@ -216,10 +210,9 @@ body.tool textarea:focus-visible {
 /* ---------- 4. 内容容器与页头 ---------- */
 
 .wrap {
-    width: 100%;
-    max-width: 1020px;
-    margin: 0 auto;
-    padding: clamp(26px, 4vw, 48px) clamp(18px, 4vw, 40px) clamp(40px, 4.4vw, 52px);
+    width: min(calc(100% - var(--side) * 2), 1120px);
+    margin-inline: auto;
+    padding-block: clamp(32px, 4vw, 48px) clamp(48px, 5vw, 64px);
 }
 
 .wrap--narrow {
@@ -227,44 +220,37 @@ body.tool textarea:focus-visible {
 }
 
 .wrap--wide {
-    max-width: 1120px;
+    max-width: var(--max-width);
 }
 
 .pagehead {
-    margin: 0 0 clamp(22px, 3vw, 32px);
-}
-
-.pagehead-eyebrow {
-    margin: 0 0 10px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    color: var(--ts-ink-3);
+    margin: 0 0 clamp(24px, 3vw, 32px);
 }
 
 .pagehead-title {
     margin: 0;
-    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-    font-weight: 600;
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-    color: var(--ts-ink);
+    font-family: var(--font-display);
+    font-size: var(--fs-h1);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--c-ink);
 }
 
 .pagehead-sub {
-    margin: 12px 0 0;
+    margin: var(--s-2) 0 0;
     max-width: 40em;
-    font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+    font-size: var(--fs-small);
     line-height: 1.6;
-    color: var(--ts-ink-2);
+    color: var(--c-mute);
 }
 
 /* ---------- 5. 通用卡片与按钮 ---------- */
 
 .card {
-    background: #ffffff;
-    border: 1px solid var(--ts-line);
-    border-radius: var(--ts-radius-xl);
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-card);
     box-shadow: var(--ts-shadow-card);
 }
 
@@ -273,28 +259,31 @@ body.tool textarea:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 0 30px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 0.9375rem;
-    font-weight: 500;
+    gap: var(--s-1);
+    min-height: 46px;
+    padding: 0 26px;
+    border-radius: var(--r-pill);
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    font-weight: var(--font-weight-medium);
     letter-spacing: 0.01em;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.12s var(--ts-ease), opacity 0.2s ease;
+    transition: background-color 0.22s ease, border-color 0.22s ease,
+        color 0.22s ease, transform 0.12s var(--ts-ease);
 }
 
+/* 主操作：实心品牌蓝 */
 .btn-primary {
-    border: 1px solid var(--ts-ink);
-    background: var(--ts-ink);
-    color: #ffffff;
+    border: 1px solid var(--c-brand);
+    background: var(--c-brand);
+    color: var(--c-white);
 }
 
 .btn-primary:hover {
-    background: #000000;
-    border-color: #000000;
+    border-color: var(--c-brand-deep);
+    background: var(--c-brand-deep);
+    color: var(--c-white);
 }
 
 .btn-primary:active {
@@ -302,20 +291,24 @@ body.tool textarea:focus-visible {
 }
 
 .btn-primary:disabled {
-    opacity: 0.4;
+    border-color: var(--c-line);
+    background: var(--c-surface);
+    color: var(--c-mute);
     cursor: not-allowed;
     transform: none;
 }
 
+/* 次要操作：描边（液态玻璃光学层由 liquid-glass.css 接管） */
 .btn-ghost {
-    border: 1px solid var(--ts-line-strong);
+    border: 1px solid var(--c-line);
     background: transparent;
-    color: var(--ts-ink);
+    color: var(--c-ink);
 }
 
 .btn-ghost:hover {
-    background: rgba(0, 0, 0, 0.04);
-    border-color: #b9b9bf;
+    border-color: var(--c-ink);
+    background: transparent;
+    color: var(--c-ink);
 }
 
 .btn-ghost:active {
@@ -326,19 +319,19 @@ body.tool textarea:focus-visible {
     width: 100%;
 }
 
-/* 小号状态胶囊 */
+/* 小号状态胶囊（仅在确有状态语义时使用） */
 .chip {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     height: 30px;
     padding: 0 13px;
-    border-radius: 999px;
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    background: var(--ts-surface);
+    border-radius: var(--r-pill);
+    border: 1px solid var(--c-line);
+    background: var(--c-white);
     font-size: 0.75rem;
     letter-spacing: 0.02em;
-    color: var(--ts-ink-2);
+    color: var(--c-mute);
     white-space: nowrap;
 }
 
@@ -347,36 +340,47 @@ body.tool textarea:focus-visible {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #b9b9bf;
+    background: var(--c-mute);
     flex-shrink: 0;
 }
 
 /* ---------- 6. 底栏 ---------- */
 
 .shellfoot {
-    border-top: 1px solid var(--ts-line);
-    background: #fbfbfd;
-    font-size: 0.8125rem;
-    color: var(--ts-ink-2);
+    border-top: 1px solid var(--c-line);
+    background: var(--c-white);
+    font-size: var(--fs-caption);
+    color: var(--c-mute);
 }
 
 .shellfoot-in {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 26px clamp(18px, 4vw, 40px) 0;
+    width: min(calc(100% - var(--side) * 2), var(--max-width));
+    margin-inline: auto;
+    padding-top: 26px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 14px 28px;
 }
 
+.foot-slogan {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.18em;
+    color: var(--c-ink-2);
+}
+
 .foot-brand {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-bold);
     letter-spacing: -0.01em;
-    color: var(--ts-ink);
+    color: var(--c-ink);
 }
 
 .foot-brand::before {
@@ -384,7 +388,7 @@ body.tool textarea:focus-visible {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--ts-ink);
+    background: var(--c-brand);
 }
 
 .foot-links {
@@ -394,13 +398,13 @@ body.tool textarea:focus-visible {
 }
 
 .foot-links a {
-    color: var(--ts-ink-2);
+    color: var(--c-mute);
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
 .foot-links a:hover {
-    color: var(--ts-ink);
+    color: var(--c-ink);
 }
 
 .foot-meta {
@@ -410,35 +414,31 @@ body.tool textarea:focus-visible {
     align-items: center;
     gap: 6px 16px;
     font-size: 0.75rem;
-    color: var(--ts-ink-3);
+    color: var(--c-mute);
 }
 
 .foot-meta a {
-    color: var(--ts-ink-3);
+    color: var(--c-mute);
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
 .foot-meta a:hover {
-    color: var(--ts-ink);
+    color: var(--c-ink);
 }
 
 .foot-note {
-    max-width: 1180px;
+    width: min(calc(100% - var(--side) * 2), var(--max-width));
     margin: 14px auto 0;
-    padding: 0 clamp(18px, 4vw, 40px) 26px;
-    font-size: 0.6875rem;
+    padding-bottom: 26px;
+    font-size: 0.75rem;
     line-height: 1.7;
-    color: var(--ts-ink-4);
+    color: #A6A6A6;
 }
 
 /* ---------- 7. 响应式 ---------- */
 
 @media (max-width: 860px) {
-    .appbar-in {
-        gap: 12px;
-    }
-
     .brand-page,
     .brand-sep {
         display: none;
@@ -452,7 +452,6 @@ body.tool textarea:focus-visible {
 @media (max-width: 620px) {
     :root {
         --ts-bar-h: 54px;
-        --ts-radius-xl: 22px;
     }
 
     .appbar-in {
@@ -484,8 +483,7 @@ body.tool textarea:focus-visible {
     }
 
     .wrap {
-        padding-top: 26px;
-        padding-bottom: 40px;
+        padding-block: 24px 40px;
     }
 
     .foot-meta {

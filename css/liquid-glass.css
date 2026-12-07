@@ -1,0 +1,261 @@
+/* ============================================================
+   css/liquid-glass.css — Liquid Glass 视觉层（仅按钮）
+   ------------------------------------------------------------
+   复刻 bilalgursen/liquid-glass 的光学结构，不用 WebGL：
+
+     1. 边缘折射 —— 用同一套 refractionMap 数学烘焙出 feDisplacementMap
+        贴图，交给 backdrop-filter 直接弯折按钮背后的真实页面像素。
+        只有紧贴边缘的一圈发生偏折（强度按 ratio⁸ 衰减）。
+     2. 环形高光 —— 1.1px 渐变描边（mask-composite 挖空），上缘进光
+        最亮、侧壁转灰、下缘出光最暗。
+     3. 斜面与焦散 —— 内阴影全部收在边缘 1~3px，构成玻璃的厚度感。
+     4. 指针镜面 —— 只画在边缘 8px 的环带里，跟着指针绕玻璃边缘滑动。
+
+   关键约束：
+     · 不加任何 blur / saturate / 磨砂；
+     · 不给按钮任何底色（background 强制 transparent）；
+     · 玻璃内部 100% 通透：所有光学只发生在边缘环带，
+       按钮中心永远与背景完全一致。
+   ============================================================ */
+
+/* ---------- 1. 设计变量 ---------- */
+
+:root {
+    /* 边缘环：顶部进光、侧壁过渡、底部出光 */
+    --lg-ring-hi: rgba(255, 255, 255, 0.94);
+    --lg-ring-lo: rgba(0, 0, 0, 0.19);
+
+    /* 斜面 / 焦散 */
+    --lg-bevel-top: rgba(255, 255, 255, 0.9);
+    --lg-caustic: rgba(255, 255, 255, 0.95);
+
+    /* 投影：只负责把玻璃从背景里托起来 */
+    --lg-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.045),
+                 0 6px 16px -8px rgba(0, 0, 0, 0.16),
+                 0 20px 40px -28px rgba(0, 0, 0, 0.24);
+    --lg-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.055),
+                       0 12px 26px -10px rgba(0, 0, 0, 0.20),
+                       0 28px 54px -30px rgba(0, 0, 0, 0.28);
+    --lg-shadow-press: 0 1px 1px rgba(0, 0, 0, 0.05),
+                       0 3px 8px -5px rgba(0, 0, 0, 0.16);
+
+    /* 焦点环：品牌蓝 #165BCA（手册第 9 节：焦点环必须使用品牌蓝轮廓） */
+    --lg-focus: #165BCA;
+}
+
+/* ---------- 2. 宿主 ---------- */
+
+.lg-el {
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+    /* 按钮自身的磨砂底一律撤掉，折射只发生在 .lg-lens::before 里 */
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* 全局 a:hover 会整体降透明度；宿主透明度会让折射层失效，必须锁死 */
+a.lg-el,
+a.lg-el:hover,
+button.lg-el,
+button.lg-el:hover {
+    opacity: 1;
+}
+
+/* 内容压在玻璃层之上。只抬原本是 static 的子节点（由 JS 打标），
+   绝不改动 absolute / fixed 子元素 —— 那会破坏角标、缩略图等定位。 */
+.lg-el > .lg-content {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- 3. 胶囊：只留边缘光学，内部完全透明 ---------- */
+
+.lg-pill,
+.lg-pill:hover {
+    border-radius: 999px;
+    /* 原描边让位给玻璃环：颜色透明但保留占位，盒模型尺寸不变 */
+    border-color: transparent !important;
+    /* 完全透明：不铺任何底色，也不留渐变底 */
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: var(--lg-shadow);
+    transition: box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-pill:hover {
+    box-shadow: var(--lg-shadow-hover);
+}
+
+.lg-pill:active {
+    box-shadow: var(--lg-shadow-press);
+}
+
+/* 文字不随原生悬停反色（原本的实心按钮拆掉底色后仍要读得清） */
+.lg-pill,
+.lg-pill:hover,
+.lg-pill:active,
+.lg-pill:focus {
+    color: var(--lg-fg, inherit) !important;
+}
+
+/* ---------- 4. 玻璃层 ---------- */
+
+.lg-lens {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+    overflow: hidden;
+    /* 斜面与焦散：全部收在边缘 1~3px，内部不着色 */
+    box-shadow:
+        inset 0 0 0 0.6px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 var(--lg-bevel-top),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.05),
+        inset 0 -3px 7px -5px var(--lg-caustic),
+        inset 0 5px 8px -9px rgba(255, 255, 255, 0.55);
+}
+
+/* 折射：把页面本身弯折。--lg-refract 不存在时退化为纯描边玻璃 */
+.lg-lens::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    -webkit-backdrop-filter: var(--lg-refract, none);
+    backdrop-filter: var(--lg-refract, none);
+}
+
+/* 环：1.1px 渐变描边，顶部进光最亮、底部出光最暗 */
+.lg-lens::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.1px;
+    background: conic-gradient(from 0deg at 50% 50%,
+            var(--lg-ring-hi) 0deg,
+            rgba(255, 255, 255, 0.34) 42deg,
+            rgba(0, 0, 0, 0.075) 74deg,
+            rgba(0, 0, 0, 0.13) 118deg,
+            rgba(0, 0, 0, 0.18) 160deg,
+            rgba(0, 0, 0, 0.19) 200deg,
+            rgba(0, 0, 0, 0.13) 242deg,
+            rgba(0, 0, 0, 0.075) 286deg,
+            rgba(255, 255, 255, 0.34) 318deg,
+            var(--lg-ring-hi) 360deg);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+/* 指针镜面：只画在边缘 8px 的环带内，跟着指针绕玻璃边缘滑动。
+   环带以内不留任何颜色，所以按钮中心永远 100% 透明。 */
+.lg-lens > .lg-sheen {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+    padding: 8px;
+    background: radial-gradient(44% 150% at var(--lg-mx, 50%) var(--lg-my, 0%),
+            rgba(255, 255, 255, 0.9) 0%,
+            rgba(255, 255, 255, 0.35) 38%,
+            rgba(255, 255, 255, 0) 72%);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: var(--lg-sheen, 0);
+    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- 5. 焦点态：2px 蓝环 + 2px 偏移 ---------- */
+
+.lg-el:focus-visible {
+    outline: 2px solid var(--lg-focus) !important;
+    outline-offset: 2px !important;
+}
+
+.lg-el:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* ---------- 6. 禁用态 ---------- */
+
+.lg-el[disabled],
+.lg-el[aria-disabled="true"],
+.lg-pill.is-disabled {
+    cursor: not-allowed;
+}
+
+.lg-el[disabled] > .lg-lens,
+.lg-el[aria-disabled="true"] > .lg-lens {
+    opacity: 0.45;
+}
+
+.lg-el[disabled] > .lg-lens::after,
+.lg-el[aria-disabled="true"] > .lg-lens::after {
+    background: linear-gradient(178deg,
+            rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.11));
+}
+
+/* ---------- 7. 原先的实心按钮：不铺底色，改用更实的环来保留主次 ---------- */
+
+.lg-strong {
+    font-weight: 600;
+}
+
+.lg-strong > .lg-lens::after {
+    padding: 1.3px;
+    background: linear-gradient(180deg,
+            rgba(29, 29, 31, 0.62),
+            rgba(29, 29, 31, 0.46));
+}
+
+.lg-strong > .lg-lens {
+    box-shadow:
+        inset 0 0 0 0.8px rgba(29, 29, 31, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.08),
+        inset 0 -3px 7px -5px var(--lg-caustic),
+        inset 0 5px 8px -9px rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- 8. 减弱动态 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .lg-pill,
+    .lg-lens > .lg-sheen {
+        transition: none !important;
+    }
+
+    .lg-lens > .lg-sheen {
+        opacity: 0 !important;
+    }
+}
+
+/* ---------- 9. 打印 ---------- */
+
+@media print {
+    .lg-lens {
+        display: none;
+    }
+
+    .lg-pill {
+        border-color: var(--c-line) !important;
+        box-shadow: none;
+    }
+}

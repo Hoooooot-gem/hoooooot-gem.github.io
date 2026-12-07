@@ -25,6 +25,8 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/pages.css">
     <link rel="stylesheet" href="/css/store.css">
+    <!-- Liquid Glass：全站按钮 / 卡片的玻璃光学层（最后加载，覆盖既有描边与底色） -->
+    <link rel="stylesheet" href="/css/liquid-glass.css">
 </head>
 <body class="page store">
 
@@ -63,7 +65,6 @@
     <section class="store-section" aria-labelledby="products-title">
         <div class="store-wrap">
             <header class="page-head">
-                <p class="page-eyebrow">出售中</p>
                 <h2 class="page-title" id="products-title">自己做的四件东西。</h2>
                 <p class="page-lead">下单、付款与售后都在爱发电完成，点任意按钮都会跳到我的爱发电主页。</p>
             </header>
@@ -72,7 +73,6 @@
 
                 <!-- 商品 1：套装（推荐位） -->
                 <article class="product surface">
-                    <span class="product-flag">九五折</span>
                     <p class="product-kicker">捆绑包 · 明信片 + LUT</p>
                     <h3 class="product-name">【套装九五折】2027 明信片 + LUT Premium 豪华套装</h3>
                     <p class="product-desc">十五款不重复明信片，加上二十三款原创 LUT。手机与电脑、照片与视频都能用，两件一起带走按九五折。</p>
@@ -135,7 +135,6 @@
     <section class="store-section is-alt" aria-labelledby="notes-title">
         <div class="store-wrap">
             <header class="page-head">
-                <p class="page-eyebrow">下单前</p>
                 <h2 class="page-title" id="notes-title">几件小事。</h2>
             </header>
 
@@ -265,5 +264,7 @@
     })();
 </script>
 
+<!-- Liquid Glass 运行时：注入玻璃层、烘焙折射贴图、驱动弹簧 -->
+<script src="/js/liquid-glass.js"></script>
 </body>
 </html>

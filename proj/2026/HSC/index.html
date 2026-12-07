@@ -20,56 +20,52 @@
     
     <!-- 子页面专属微调样式 -->
     <style>
-        /* 删除 .sub-navbar 相关样式 */
-        .course-container {
-            max-width: 1000px;
-            margin: 0 auto;
-            /* 顶部让给 pages.css 的 has-chrome 规则，避免把固定导航压住 */
-            padding: 0 clamp(20px, 5vw, 40px) clamp(80px, 10vw, 120px);
+        /* 课程页：与首页同一套字阶、间距与圆角，颜色全部取自令牌 */
+        /* 与首页 .container 同一条左边界；选择器需压过 pages.css 的 body.page > main */
+        body.page > main.course-container {
+            width: min(calc(100% - var(--side) * 2), var(--max-width));
+            margin-inline: auto;
+            padding-inline: 0;
+            padding-bottom: clamp(64px, 8vw, 104px);
         }
 
-        .course-header { margin-bottom: clamp(32px, 4vw, 48px); }
-                /* 【新增】让背景图等比例铺满左右 */
-        .course-bg-img {
-            width: 100%;           /* 宽度占满容器 */
-            height: auto;          /* 高度跟随宽度等比例自动缩放 */
-            display: block;        /* 防止图片下方出现多余的间隙 */
-            border-radius: 12px;   /* 可选：配合你现代的风格加一个圆角 */
+        .course-header {
+            margin-bottom: clamp(32px, 4vw, 48px);
         }
-        .course-header h1 { font-size: 2.8rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
-        .course-header p { color: var(--text-secondary); font-size: 1.1rem; }
+
+        /* 非 Logo 图片统一 14px 圆角 */
+        .course-bg-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: var(--r-media);
+        }
 
         .course-item-link {
             display: block;
-            text-decoration: none;
             color: inherit;
-            transition: transform 0.2s ease, opacity 0.2s ease;
-        }
-
-        .course-item-link:hover {
-            transform: translateY(-2px);
-            opacity: 0.9;
+            text-decoration: none;
         }
 
         .course-item {
-            display: flex;
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
             align-items: center;
             gap: clamp(20px, 3vw, 32px);
             padding: clamp(20px, 2.4vw, 28px) 0;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--c-line);
         }
-        .course-item:last-child { border-bottom: none; }
+
+        .course-item-link:last-child .course-item {
+            border-bottom: 0;
+        }
 
         .course-thumb {
-            width: 220px;
+            width: 100%;
             aspect-ratio: 16 / 9;
-            flex-shrink: 0;
-            border-radius: 12px;
             overflow: hidden;
-            background-color: var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            border-radius: var(--r-media);
+            background: var(--c-surface);
         }
 
         .course-thumb img {
@@ -77,23 +73,43 @@
             height: 100%;
             object-fit: cover;
             display: block;
+            transition: transform 0.6s var(--ease-out);
+        }
+
+        .course-item-link:hover .course-thumb img {
+            transform: scale(1.03);
         }
 
         .course-info h3 {
-            font-size: 1.25rem;
-            font-weight: 500;
+            font-family: var(--font-display);
+            font-size: var(--fs-h3);
+            font-weight: var(--font-weight-medium);
             letter-spacing: -0.01em;
+            line-height: 1.4;
             margin-bottom: 6px;
+            color: var(--c-ink);
+            transition: color 0.2s ease;
         }
-        .course-info p { color: #6e6e73; font-size: 0.9375rem; line-height: 1.55; }
+
+        .course-item-link:hover .course-info h3 {
+            color: var(--c-brand);
+        }
+
+        .course-info p {
+            color: var(--c-mute);
+            font-size: var(--fs-small);
+            line-height: 1.6;
+        }
 
         @media (max-width: 767px) {
-            .course-container { padding: 0 24px 72px; }
-            .course-item { flex-direction: column; align-items: flex-start; gap: 16px; }
-            .course-thumb { width: 100%; }
-            .course-item-link:hover { transform: none; }
+            .course-item {
+                grid-template-columns: minmax(0, 1fr);
+                gap: var(--s-3);
+            }
         }
     </style>
+    <!-- Liquid Glass：全站按钮 / 卡片的玻璃光学层（最后加载，覆盖既有描边与底色） -->
+    <link rel="stylesheet" href="/css/liquid-glass.css">
 </head>
 <body class="page has-chrome">
 
@@ -102,7 +118,6 @@
     <main class="course-container">
         <!-- 补一层与首页一致的页头，课程页也有明确的一级标题 -->
         <header class="page-head">
-            <p class="page-eyebrow">课程</p>
             <h1 class="page-title">Hoooooot's Summer Camp</h1>
             <p class="page-lead">从拍摄参数、剪辑节奏到电影感调色，一套完整的影像创作流程。</p>
         </header>
@@ -296,5 +311,7 @@
 
     <!-- 引用全局 JS（确保它在页面最后执行） -->
     <script src="../../../js/script.js"></script>
+<!-- Liquid Glass 运行时：注入玻璃层、烘焙折射贴图、驱动弹簧 -->
+<script src="/js/liquid-glass.js"></script>
 </body>
 </html>

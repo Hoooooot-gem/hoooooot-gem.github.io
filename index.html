@@ -24,6 +24,8 @@
     <link rel="stylesheet" href="css/style.css">
     <!-- 主页改版：Apple 极简版式层，仅此页加载，通过 body.home 作用域隔离 -->
     <link rel="stylesheet" href="css/home.css">
+    <!-- Liquid Glass：全站按钮 / 卡片的玻璃光学层（最后加载，覆盖既有描边与底色） -->
+    <link rel="stylesheet" href="css/liquid-glass.css">
     <link rel="manifest" href="/manifest.json">
     <style>
         /* 语言判定完成前先隐藏主内容，避免闪现默认语言 */
@@ -73,9 +75,6 @@
     <!-- 2. 关于 -->
     <section id="about" class="section about" aria-label="关于" data-i18n-aria="aria.about">
         <div class="container">
-            <header class="sec-head">
-                <p class="sec-eyebrow" data-i18n="about.eyebrow">关于</p>
-            </header>
             <div class="about-wrap">
                 <h2 class="about-statement" data-i18n-html="about.statement">用镜头捕捉真实，<br>用设计传递情绪。</h2>
                 <p class="about-note" data-i18n="about.note">持续探索视觉语言与叙事逻辑的结合。</p>
@@ -94,7 +93,6 @@
     <section id="store" class="section store" aria-label="商店" data-i18n-aria="aria.store">
         <div class="container">
             <header class="sec-head">
-                <p class="sec-eyebrow" data-i18n="store.eyebrow">商店</p>
                 <h2 class="sec-title" data-i18n="store.title">都能带走。</h2>
                 <p class="sec-lead" data-i18n="store.lead">明信片与调色预设，把看过的光留成可以寄出、可以调用的样子。</p>
             </header>
@@ -125,7 +123,6 @@
     <section id="portfolio" class="section portfolio is-alt" aria-label="作品集" data-i18n-aria="aria.gallery">
         <div class="container">
             <header class="sec-head">
-                <p class="sec-eyebrow" data-i18n="gallery.eyebrow">作品集</p>
                 <h2 class="sec-title" data-i18n="gallery.title">最新的几支片子。</h2>
             </header>
 
@@ -181,7 +178,6 @@
     <section id="timeline" class="section timeline" aria-label="历程" data-i18n-aria="aria.timeline">
         <div class="container">
             <header class="sec-head">
-                <p class="sec-eyebrow" data-i18n="timeline.eyebrow">历程</p>
                 <h2 class="sec-title" data-i18n="timeline.title">一步一步走到这里。</h2>
             </header>
 
@@ -202,7 +198,6 @@
     <section id="tools" class="section tools is-alt" aria-label="实用工具" data-i18n-aria="aria.tools">
         <div class="container">
             <header class="sec-head">
-                <p class="sec-eyebrow" data-i18n="tools.eyebrow">实用</p>
                 <h2 class="sec-title" data-i18n="tools.title">顺手的小工具。</h2>
                 <p class="sec-lead" data-i18n="tools.lead">都在浏览器里完成，不登录，也不上传任何数据。</p>
             </header>
@@ -239,7 +234,6 @@
     <section id="contact" class="section contact" aria-label="联系" data-i18n-aria="aria.contact">
         <div class="container">
             <header class="sec-head">
-                <p class="sec-eyebrow" data-i18n="contact.eyebrow">联系</p>
                 <h2 class="sec-title" data-i18n="contact.title">聊聊你的想法。</h2>
                 <p class="sec-lead" data-i18n="contact.lead">合作，或只是打个招呼，都欢迎。</p>
             </header>
@@ -309,6 +303,8 @@
 <script src="js/portfolio.js"></script>
 <!-- 首页彩蛋：只在首页加载，子页面零影响 -->
 <script src="js/easter-egg.js"></script>
+<!-- Liquid Glass 运行时：注入玻璃层、烘焙折射贴图、驱动弹簧 -->
+<script src="js/liquid-glass.js"></script>
 
 </body>
 </html>

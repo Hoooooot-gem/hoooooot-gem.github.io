@@ -1,15 +1,12 @@
 /* ============================================================
-   css/pages.css — 子页面通用视觉层（与主页同一套 Apple 语汇）
+   css/pages.css — 子页面通用外壳与组件
    ------------------------------------------------------------
-   改动意图：
-   1. 只用一份文件统一子页面的排版基线，避免每个页面各写一套
-      颜色与间距，视觉上向首页看齐（#1d1d1f / #6e6e73 / #d2d2d7）。
-   2. 提供三种页面外壳：
-      · body.page       普通内容页（白底、可滚动、页脚贴底）
-      · body.immersive  沉浸页（内容占满剩余高度，页脚仍在文末）
-      · body.on-dark    深色页（仅页脚配色反转）
-   3. 需要顶栏的页面由 js/components.js 注入 header，并在 body 上
-      加 has-chrome；不需要顶栏的沉浸页只注入 footer。
+   与首页共用 css/style.css 的令牌：同一套颜色、字号、圆角、间距。
+   本文件只负责三件事：
+     1. 页面外壳（body.page / immersive / on-dark）
+     2. 页头（左对齐的标题 + 说明，与首页 .section-head 同构）
+     3. 子页面复用的清单、卡片、空态等组件
+   所有取值来自 --c-* / --r-* / --fs-* / --s-* 令牌，不写死颜色。
    ============================================================ */
 
 /* ---------- 1. 页面外壳 ---------- */
@@ -19,8 +16,6 @@ body.page {
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
-    /* 不在这里写 background / color：沉浸页（BH / ZF / HZUQJ）需要保留自己的底色，
-       而 body.page 的类选择器优先级高于页面内的 body 规则。 */
 }
 
 body.page > main {
@@ -34,96 +29,56 @@ body.page > .footer {
 
 /* 有顶栏时给内容区留出固定导航的高度，避免首行被遮住 */
 body.page.has-chrome > main {
-    padding-top: calc(var(--nav-height, 42px) + var(--nav-drop, 0px) + clamp(48px, 7vw, 88px));
+    padding-top: calc(var(--nav-height) + var(--nav-drop) + clamp(48px, 7vw, 88px));
 }
 
-/* 胶囊为深色玻璃：子页面同样使用白字（移动端展开的白底菜单由 !important 覆盖为深色） */
+/* 胶囊为深色玻璃：子页面同样使用白字（移动端展开的白底菜单由 style.css 覆盖） */
 body.page.has-chrome .navbar .nav-list a {
-    color: #FFFFFF;
+    color: var(--c-white);
 }
 
 body.page.has-chrome .hamburger .bar {
-    background-color: #FFFFFF;
+    background-color: var(--c-white);
 }
 
-/* ---------- 2. 页头（与首页 .sec-head 同构） ---------- */
+/* ---------- 2. 页头 ---------- */
 
 .page-head {
-    max-width: 720px;
-    margin: 0 auto clamp(36px, 4.6vw, 56px);
-    text-align: center;
-}
-
-.page-eyebrow {
-    margin: 0 0 16px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    color: #86868b;
+    max-width: var(--read-width);
+    margin: 0 0 clamp(36px, 4.6vw, 56px);
+    text-align: left;
 }
 
 .page-title {
     margin: 0;
-    font-size: clamp(2rem, 4.2vw, 3.25rem);
-    font-weight: 600;
-    line-height: 1.07;
-    letter-spacing: -0.028em;
-    color: #1d1d1f;
+    font-size: var(--fs-h1);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--c-ink);
 }
 
 .page-lead {
-    margin: 18px auto 0;
-    max-width: 34em;
-    font-size: clamp(1rem, 1.3vw, 1.1875rem);
-    line-height: 1.55;
-    color: #6e6e73;
+    margin: var(--s-3) 0 0;
+    max-width: 36em;
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    color: var(--c-mute);
+}
+
+/* 页面主体内容列 */
+.page-body {
+    max-width: var(--max-width);
+    margin-inline: auto;
 }
 
 /* ---------- 3. 通用组件 ---------- */
 
-/* 胶囊按钮：默认描边，悬停反色（与首页 404 / 课程按钮一致） */
-.pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 28px;
-    border: 1px solid #1d1d1f;
-    border-radius: 999px;
-    background: transparent;
-    color: #1d1d1f;
-    font-size: 1rem;
-    font-weight: 500;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
-}
-
-.pill:hover {
-    background: #1d1d1f;
-    color: #ffffff;
-    opacity: 1;
-}
-
-.pill:active {
-    transform: scale(0.97);
-}
-
-.pill--solid {
-    background: #1d1d1f;
-    color: #ffffff;
-}
-
-.pill--solid:hover {
-    background: #000000;
-    color: #ffffff;
-}
-
-/* 细分隔线容器，替代阴影卡片 */
+/* 描边容器：替代阴影卡片，圆角走令牌 */
 .surface {
-    border: 1px solid #d2d2d7;
-    border-radius: 24px;
-    background: #ffffff;
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-card);
+    background: var(--c-white);
 }
 
 /* ---------- 4. 沉浸页外壳 ---------- */
@@ -139,33 +94,51 @@ body.immersive > #canvas-container {
     min-height: 0;
 }
 
-/* ---------- 5. 深色页的页脚配色 ---------- */
+/* ---------- 5. 深色页（仅媒体查看器等确有必要时使用） ---------- */
+
+body.on-dark {
+    background: #111111;
+    color: #F2F2F2;
+}
 
 body.on-dark .footer {
-    color: rgba(255, 255, 255, 0.48);
-    border-top-color: rgba(255, 255, 255, 0.14);
+    color: rgba(242, 242, 242, 0.55);
+    border-top-color: rgba(242, 242, 242, 0.16);
 }
 
 body.on-dark .footer a {
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(242, 242, 242, 0.72);
 }
 
 body.on-dark .footer a:hover {
-    color: #ffffff;
-    opacity: 1;
+    color: #FFFFFF;
+    border-bottom-color: #FFFFFF;
+}
+
+body.on-dark .footer-slogan {
+    color: rgba(242, 242, 242, 0.72);
 }
 
 /* ---------- 6. 响应式 ---------- */
 
 @media (max-width: 767px) {
     body.page.has-chrome > main {
-        padding-top: calc(var(--nav-height, 42px) + 40px);
+        padding-top: calc(var(--nav-height) + 40px);
+    }
+
+    .page-head {
+        margin-bottom: var(--s-5);
+    }
+
+    .line-row {
+        padding: var(--s-3) 0;
     }
 }
 
-/* ---------- 7. 尊重减弱动态效果 ---------- */
+/* ---------- 7. 减弱动态 ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+    .btn,
     .pill {
         transition: none;
     }

@@ -16,45 +16,52 @@
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
     
     <style>
-        /* 移除 .sub-navbar 样式 */
-        .player-container {
-            max-width: 1120px;
-            margin: 0 auto;
-            /* 顶部让给 pages.css 的 has-chrome 规则 */
-            padding: 0 clamp(20px, 5vw, 40px) clamp(64px, 8vw, 96px);
+        /* 选择器需压过 pages.css 的 body.page > main */
+        body.page > main.player-container {
+            width: min(calc(100% - var(--side) * 2), 1120px);
+            margin-inline: auto;
+            padding-inline: 0;
+            padding-bottom: clamp(56px, 7vw, 88px);
         }
 
         .video-wrapper {
             width: 100%;
             aspect-ratio: 16 / 9;
-            margin-bottom: 28px;
+            margin-bottom: var(--s-4);
         }
 
+        /* 非 Logo 图片 / 媒体统一 14px 圆角 */
         .video-wrapper iframe {
             width: 100%;
             height: 100%;
             border: none;
-            border-radius: 14px;
+            border-radius: var(--r-media);
         }
 
         .course-title {
-            font-size: clamp(1.6rem, 3vw, 2.25rem);
-            font-weight: 600;
+            font-family: var(--font-display);
+            font-size: var(--fs-h2);
+            font-weight: var(--font-weight-bold);
             letter-spacing: -0.02em;
+            line-height: 1.3;
             margin-bottom: 10px;
+            color: var(--c-ink);
         }
 
         .course-desc {
-            color: #6e6e73;
-            font-size: 1.0625rem;
-            line-height: 1.6;
+            color: var(--c-mute);
+            font-size: var(--fs-body);
+            line-height: 1.65;
         }
 
         @media (max-width: 767px) {
-            .player-container { padding: 0 24px 56px; }
-            .video-wrapper { margin-bottom: 20px; }
+            .video-wrapper {
+                margin-bottom: var(--s-3);
+            }
         }
     </style>
+    <!-- Liquid Glass：全站按钮 / 卡片的玻璃光学层（最后加载，覆盖既有描边与底色） -->
+    <link rel="stylesheet" href="/css/liquid-glass.css">
 </head>
 <body class="page has-chrome">
 
@@ -158,5 +165,7 @@
             actionContainer.appendChild(backBtn);
         }
     </script>
+<!-- Liquid Glass 运行时：注入玻璃层、烘焙折射贴图、驱动弹簧 -->
+<script src="/js/liquid-glass.js"></script>
 </body>
 </html>

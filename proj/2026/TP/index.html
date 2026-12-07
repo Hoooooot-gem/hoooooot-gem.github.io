@@ -80,9 +80,8 @@
 
         .text-btn.active,
         .text-btn.active:hover {
-            background: var(--ts-ink);
-            color: #ffffff;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+            background: var(--c-brand);
+            color: var(--c-white);
         }
 
         /* --- 主卡片（同时保留 .container 供脚本聚焦使用） --- */
@@ -157,9 +156,9 @@
             align-items: center;
             min-height: clamp(140px, 12.5vw, 164px);
             padding: clamp(16px, 2.4vw, 24px);
-            border: 1px solid var(--ts-line);
-            border-radius: 18px;
-            background: var(--ts-surface-2);
+            border: 1px solid var(--c-line);
+            border-radius: var(--r-card-sm);
+            background: var(--c-white);
             cursor: text;
             transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
@@ -170,14 +169,14 @@
         }
 
         .display-area.focused {
-            background: #ffffff;
-            border-color: rgba(0, 0, 0, 0.32);
-            box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.035);
+            background: var(--c-white);
+            border-color: var(--c-brand);
+            box-shadow: 0 0 0 4px var(--c-brand-tint);
         }
 
         .display-area.completed {
-            background: #f7f7f9;
-            border-color: rgba(0, 0, 0, 0.24);
+            background: var(--c-surface);
+            border-color: var(--c-line);
         }
 
         .chars-container {
@@ -196,12 +195,12 @@
             font-size: clamp(1.0625rem, 2vw, 1.4375rem);
             font-weight: 400;
             letter-spacing: 0.02em;
-            color: #c8c8c8;
+            color: #C4C4C4;
             transition: color 0.12s ease, background 0.12s ease, text-decoration-color 0.12s ease;
         }
 
         .char-span.pending {
-            color: #c8c8c8;
+            color: #C4C4C4;
             font-weight: 400;
         }
 
@@ -263,9 +262,9 @@
             width: 100%;
             min-height: 86px;
             padding: 14px 16px;
-            border: 1px solid var(--ts-line);
-            border-radius: 14px;
-            background: #ffffff;
+            border: 1px solid var(--c-line);
+            border-radius: var(--r-card-sm);
+            background: var(--c-white);
             font-family: inherit;
             font-size: clamp(1rem, 1.4vw, 1.0625rem);
             line-height: 1.65;
@@ -280,8 +279,13 @@
         }
 
         .typing-input:focus {
-            border-color: rgba(0, 0, 0, 0.38);
-            box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.04);
+            border-color: var(--c-brand);
+            box-shadow: 0 0 0 4px var(--c-brand-tint);
+        }
+
+        /* 输入框的焦点已经由描边 + 淡环表达，不再叠一层 outline */
+        body.tool .typing-input:focus-visible {
+            outline: none;
         }
 
         .typing-input::placeholder {
@@ -322,8 +326,8 @@
             align-items: center;
             gap: 14px;
             padding: 16px 18px;
-            border-radius: 14px;
-            background: var(--ts-ink);
+            border-radius: var(--r-card-sm);
+            background: var(--c-ink-2);
             color: #ffffff;
         }
 
@@ -434,6 +438,8 @@
             }
         }
     </style>
+    <!-- Liquid Glass：全站按钮 / 卡片的玻璃光学层（最后加载，覆盖既有描边与底色） -->
+    <link rel="stylesheet" href="/css/liquid-glass.css">
 </head>
 <body class="page tool typing">
 
@@ -469,7 +475,6 @@
         <div class="wrap wrap--narrow">
             <div class="typing-head">
                 <div class="pagehead">
-                    <p class="pagehead-eyebrow">工具 · 练习</p>
                     <h1 class="pagehead-title">打字练习</h1>
                     <p class="pagehead-sub">短句、段落与长篇三种文本，实时统计速度、准确率与进度。</p>
                 </div>
@@ -555,6 +560,7 @@
     <!-- ==================== 统一底栏 ==================== -->
     <footer class="shellfoot">
         <div class="shellfoot-in">
+            <span class="foot-slogan">MAGNIFY THE WORLD.</span>
             <span class="foot-brand">Hoooooot's</span>
             <nav class="foot-links" aria-label="页脚导航">
                 <a href="/tools/2026/Palette/">智能调色板</a>
@@ -1002,5 +1008,7 @@
         console.log('   - 纯黑白Apple简约风格');
     })();
 </script>
+<!-- Liquid Glass 运行时：注入玻璃层、烘焙折射贴图、驱动弹簧 -->
+<script src="/js/liquid-glass.js"></script>
 </body>
 </html>

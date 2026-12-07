@@ -23,7 +23,7 @@
 
         .palette-card {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 320px;
+            grid-template-columns: minmax(0, 1fr) 360px;
             gap: clamp(20px, 3vw, 26px);
             padding: clamp(16px, 2.4vw, 22px);
         }
@@ -59,7 +59,7 @@
         .canvas-wrapper,
         .hue-wrapper {
             position: relative;
-            border-radius: 16px;
+            border-radius: var(--r-card-sm);
             overflow: hidden;
             border: 1px solid rgba(0, 0, 0, 0.08);
             background: var(--ts-surface);
@@ -69,8 +69,7 @@
 
         .canvas-wrapper:hover,
         .hue-wrapper:hover {
-            border-color: rgba(0, 0, 0, 0.18);
-            box-shadow: 0 8px 24px -18px rgba(0, 0, 0, 0.5);
+            border-color: var(--c-brand);
         }
 
         canvas {
@@ -110,7 +109,7 @@
         .preview {
             flex: 1;
             min-width: 0;
-            border-radius: 16px;
+            border-radius: var(--r-card-sm);
             border: 1px solid rgba(0, 0, 0, 0.08);
             transition: background 0.15s ease;
         }
@@ -119,7 +118,7 @@
             position: relative;
             width: 44px;
             flex-shrink: 0;
-            border-radius: 12px;
+            border-radius: var(--r-media);
             border: 1px solid rgba(0, 0, 0, 0.08);
             overflow: hidden;
             transition: background 0.15s ease;
@@ -149,16 +148,16 @@
             align-items: center;
             gap: 9px;
             padding: 8px 8px 8px 12px;
-            border-radius: 12px;
-            border: 1px solid transparent;
-            background: var(--ts-surface);
+            border-radius: var(--r-card-sm);
+            border: 1px solid var(--c-line);
+            background: var(--c-white);
             transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .field:focus-within {
-            background: #ffffff;
-            border-color: rgba(0, 0, 0, 0.45);
-            box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.04);
+            background: var(--c-white);
+            border-color: var(--c-brand);
+            box-shadow: 0 0 0 4px var(--c-brand-tint);
         }
 
         .field label {
@@ -186,8 +185,8 @@
             outline: none;
             background: transparent;
             font-family: var(--ts-mono);
-            font-size: 0.8125rem;
-            letter-spacing: 0.01em;
+            font-size: 0.75rem;
+            letter-spacing: 0;
             color: var(--ts-ink);
         }
 
@@ -219,9 +218,9 @@
         }
 
         .copy-btn.copied {
-            background: var(--ts-ink);
-            color: #ffffff;
-            border-color: var(--ts-ink);
+            background: var(--c-brand);
+            color: var(--c-white);
+            border-color: var(--c-brand);
         }
 
         #eye {
@@ -350,6 +349,8 @@
             }
         }
     </style>
+    <!-- Liquid Glass：全站按钮 / 卡片的玻璃光学层（最后加载，覆盖既有描边与底色） -->
+    <link rel="stylesheet" href="/css/liquid-glass.css">
 </head>
 <body class="page tool palette">
 
@@ -384,7 +385,6 @@
     <main>
         <div class="wrap">
             <div class="pagehead">
-                <p class="pagehead-eyebrow">工具 · 设计</p>
                 <h1 class="pagehead-title">智能调色板</h1>
                 <p class="pagehead-sub">在色域中取色，实时换算 HEX、RGB、HSL 与 CMYK。</p>
             </div>
@@ -463,6 +463,7 @@
     <!-- ==================== 统一底栏 ==================== -->
     <footer class="shellfoot">
         <div class="shellfoot-in">
+            <span class="foot-slogan">MAGNIFY THE WORLD.</span>
             <span class="foot-brand">Hoooooot's</span>
             <nav class="foot-links" aria-label="页脚导航">
                 <a href="/tools/2026/Palette/">智能调色板</a>
@@ -1051,5 +1052,7 @@
             init();
         })();
     </script>
+<!-- Liquid Glass 运行时：注入玻璃层、烘焙折射贴图、驱动弹簧 -->
+<script src="/js/liquid-glass.js"></script>
 </body>
 </html>

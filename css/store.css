@@ -1,51 +1,39 @@
 /* ============================================================
-   css/store.css — 商店页视觉层
+   css/store.css — 商店页
    ------------------------------------------------------------
-   设计意图：
-   1. 与首页同一套 Apple 语汇：#1d1d1f 正文 / #6e6e73 辅助文字 /
-      #d2d2d7 细线 / #f5f5f7 交替底色，不引入新的品牌色。
-   2. 首屏静态 Hero 复刻首页 hero 的做法（背景铺满 + 居中白色
-      标题），把视频换成 store-hero.webp，设计稿原样呈现、不叠遮罩。
-   3. 只服务 /store/index.html，全部规则挂在 body.store 下，
-      pages.css / style.css 的公共规则不受影响。
+   1. 与全站共用 css/style.css 令牌：墨色 / 辅助灰 / 细线 / 浅灰，
+      品牌蓝只出现在主操作按钮上（手册 2.2：品牌蓝约 10%）。
+   2. 首屏为静态设计稿 Hero（铺满 + 居中白色标题），其余区块左对齐。
+   3. 全部规则挂在 body.store 下，不外溢到其他页面。
    ============================================================ */
 
-/* ---------- 1. 页面外壳：Hero 顶到视口顶端 ---------- */
+/* ---------- 1. 页面外壳 ---------- */
 
-/* pages.css 会为有顶栏的页面留出导航高度；本页 Hero 需要顶格铺满，
-   因此清零，改由 Hero 自身的高度吸收导航遮挡。 */
+/* 本页 Hero 需要顶格铺满，清零 pages.css 为顶栏预留的高度 */
 body.store.has-chrome > main {
     padding-top: 0;
 }
 
-/* Hero 是浅色设计稿，顶栏沿用 pages.css 的深色文字即可，
-   不需要像首页那样反白（原白色覆盖已随遮罩一并删除）。 */
-
-/* 当前页导航项加粗，作为位置提示（顶栏由 js/components.js 注入，
-   用属性选择器即可命中，无需额外脚本） */
-body.store.has-chrome .nav-list a[href="/store"] {
-    font-weight: 700;
-}
-
-/* 全局 a:hover 会降透明度，按钮类需要保持不变 */
 body.store a:hover {
     opacity: 1;
 }
 
-/* ---------- 2. Hero：静态设计稿 + 居中白色标题 ---------- */
+/* 当前页导航项加粗，作为位置提示 */
+body.store.has-chrome .nav-list a[href="/store"] {
+    font-weight: var(--font-weight-bold);
+}
+
+/* ---------- 2. Hero ---------- */
 
 .store-hero {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    /* 桌面端接近满屏，小屏按视口高度收缩，两端都不出现裁切黑洞 */
-    height: 88vh;
     height: min(88svh, 820px);
     min-height: 460px;
     overflow: hidden;
-    /* 兜底色与设计稿留白一致，加载瞬间不闪深色 */
-    background: #ffffff;
+    background: var(--c-white);
     isolation: isolate;
 }
 
@@ -63,31 +51,25 @@ body.store a:hover {
     object-position: center;
 }
 
-/* 设计稿原样呈现，不叠遮罩：标题落点在设计稿中央的蓝色块面上，
-   白色字直接压在实色块上即可读，不需要任何渐变或压暗层。 */
-
 .store-hero-content {
     position: relative;
     z-index: 1;
     width: 100%;
-    padding: 0 clamp(20px, 5vw, 40px);
+    padding: 0 var(--side);
     text-align: center;
 }
 
+/* 与首页 hero 标题同一套字号与字重 */
 .store-hero-title {
-    /* 与首页 hero 的 .hero-title（css/style.css）逐项对齐：
-       font-size 1.8rem、font-weight 走同一个 --font-weight-bold 变量，
-       字距同样 0.02em；首页该规则没有断点覆盖，这里因此也用固定值，
-       保证任意视口下两处标题的字号/字重完全一致。 */
     margin: 0;
-    font-size: 1.8rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.6vw, 3.25rem);
     font-weight: var(--font-weight-bold);
     line-height: 1.1;
     letter-spacing: 0.02em;
-    color: #ffffff;
-    /* 不做遮罩，只用一道很紧的投影让字口在实色块上站得住 */
-    text-shadow: 0 1px 2px rgba(0, 46, 92, 0.22);
-    animation: store-hero-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    color: var(--c-white);
+    text-shadow: 0 2px 28px rgba(0, 0, 46, 0.24);
+    animation: store-hero-in 0.9s var(--ease-out) both;
 }
 
 @keyframes store-hero-in {
@@ -97,27 +79,26 @@ body.store a:hover {
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
     }
 }
 
 /* ---------- 3. 发售地区提示条 ---------- */
 
-/* 左对齐后横向内边距交给 .store-wrap，保证提示文字与下方区块同一左边界 */
 .store-notice {
-    padding: 15px 0;
-    background: #1d1d1f;
+    padding: 14px 0;
+    background: var(--c-ink-2);
     text-align: left;
-    font-size: 0.8125rem;
+    font-size: var(--fs-caption);
     line-height: 1.5;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     color: rgba(255, 255, 255, 0.72);
 }
 
 .store-notice strong {
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: #ffffff;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.04em;
+    color: var(--c-white);
 }
 
 .store-notice .sep {
@@ -128,29 +109,22 @@ body.store a:hover {
 /* ---------- 4. 内容容器 ---------- */
 
 .store-wrap {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 0 clamp(20px, 5vw, 40px);
+    width: min(calc(100% - var(--side) * 2), var(--max-width));
+    margin-inline: auto;
 }
 
 .store-section {
-    padding: clamp(64px, 9vw, 112px) 0;
+    padding-block: clamp(64px, 8vw, 104px);
 }
 
 .store-section.is-alt {
-    background: #f5f5f7;
+    background: var(--c-surface);
 }
 
-/* 统一左对齐：Hero 之外的所有区块（页头、提示条、商品、须知、CTA）
-   一律以 .store-wrap 的左内边距为唯一起始线，不再居中。 */
 body.store .page-head {
     margin-right: 0;
     margin-left: 0;
     text-align: left;
-}
-
-body.store .page-lead {
-    margin: 18px 0 0;
 }
 
 /* ---------- 5. 商品网格 ---------- */
@@ -158,174 +132,164 @@ body.store .page-lead {
 .product-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(16px, 2.2vw, 24px);
+    gap: var(--grid-gap);
 }
 
 .product {
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: clamp(24px, 3vw, 34px);
-    border-radius: 24px;
-    transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    padding: clamp(24px, 3vw, 32px);
+    border-radius: var(--r-card);
+    transition: border-color 0.25s ease, transform 0.25s var(--ease-out);
 }
 
 .product:hover {
     transform: translateY(-2px);
-    border-color: #b9b9bf;
+    border-color: var(--c-brand);
 }
 
 .product-kicker {
     margin: 0;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    color: #86868b;
+    font-size: var(--fs-caption);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.06em;
+    color: var(--c-mute);
 }
 
 .product-name {
-    margin: 14px 0 0;
-    font-size: clamp(1.25rem, 1.9vw, 1.5rem);
-    font-weight: 600;
-    line-height: 1.28;
-    letter-spacing: -0.02em;
-    color: #1d1d1f;
+    margin: var(--s-2) 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.1875rem, 1.7vw, 1.4375rem);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+    color: var(--c-ink);
 }
 
 .product-desc {
     flex: 1 0 auto;
-    margin: 12px 0 0;
-    font-size: 0.9375rem;
+    margin: var(--s-2) 0 0;
+    font-size: var(--fs-small);
     line-height: 1.65;
-    color: #6e6e73;
+    color: var(--c-mute);
 }
 
 .product-foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-start;
-    gap: 14px clamp(16px, 2vw, 22px);
+    gap: var(--s-3) var(--s-4);
     margin-top: clamp(24px, 3vw, 32px);
-    padding-top: 20px;
-    border-top: 1px solid #e8e8ed;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--c-line);
 }
 
 .product-price {
     margin: 0;
-    color: #1d1d1f;
+    color: var(--c-ink);
 }
 
 .product-amount {
+    font-family: var(--font-display);
     font-size: 1.25rem;
-    font-weight: 600;
+    font-weight: var(--font-weight-bold);
     letter-spacing: -0.01em;
 }
 
 .product-unit {
     margin-left: 5px;
-    font-size: 0.8125rem;
-    color: #86868b;
+    font-size: var(--fs-caption);
+    color: var(--c-mute);
 }
 
+/* 主操作：实心品牌蓝 */
 .product-buy {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 10px 22px;
-    border-radius: 999px;
-    background: #1d1d1f;
-    font-size: 0.9375rem;
-    font-weight: 500;
+    min-height: 42px;
+    padding: 0 22px;
+    border: 1px solid var(--c-brand);
+    border-radius: var(--r-pill);
+    background: var(--c-brand);
+    font-size: var(--fs-small);
+    font-weight: var(--font-weight-medium);
     white-space: nowrap;
-    color: #ffffff;
-    transition: background 0.24s ease, transform 0.18s ease;
+    color: var(--c-white);
+    transition: background-color 0.24s ease, border-color 0.24s ease,
+        transform 0.16s var(--ease-out);
 }
 
 .product-buy:hover {
-    background: #000000;
+    background: var(--c-brand-deep);
+    border-color: var(--c-brand-deep);
+    color: var(--c-white);
 }
 
 .product-buy:active {
-    transform: scale(0.97);
-}
-
-/* 套装角标：只描边，不加底色，保持页面安静 */
-.product-flag {
-    position: absolute;
-    top: clamp(18px, 2vw, 24px);
-    right: clamp(18px, 2vw, 24px);
-    padding: 5px 12px;
-    border: 1px solid #d2d2d7;
-    border-radius: 999px;
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    color: #6e6e73;
+    transform: scale(0.975);
 }
 
 /* ---------- 6. 下单须知 ---------- */
 
 .notes-list {
-    max-width: 760px;
+    max-width: var(--read-width);
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid #d2d2d7;
+    border-top: 1px solid var(--c-line);
 }
 
 .notes-list li {
     display: grid;
     grid-template-columns: 32px minmax(0, 1fr);
-    gap: 14px;
-    padding: 18px 0;
-    border-bottom: 1px solid #d2d2d7;
-    font-size: 0.9375rem;
+    gap: var(--s-3);
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--c-line);
+    font-size: var(--fs-small);
     line-height: 1.65;
-    color: #6e6e73;
+    color: var(--c-mute);
 }
 
 .notes-num {
+    font-family: var(--font-ui);
     font-variant-numeric: tabular-nums;
-    font-size: 0.8125rem;
-    color: #b0b0b6;
+    font-size: var(--fs-caption);
+    color: var(--c-mute);
 }
 
-/* ---------- 7. 收尾：回到爱发电主页 ---------- */
+/* ---------- 7. 收尾 CTA ---------- */
 
 .store-cta {
-    padding: clamp(64px, 9vw, 104px) 0;
+    padding-block: clamp(64px, 8vw, 104px);
     text-align: left;
 }
 
 .store-cta-title {
     margin: 0;
-    font-size: clamp(1.5rem, 3.4vw, 2.5rem);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    color: #1d1d1f;
+    max-width: 24em;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    color: var(--c-ink);
 }
 
 .store-cta-note {
-    margin: 16px 0 0;
-    font-size: 0.9375rem;
+    margin: var(--s-3) 0 0;
+    font-size: var(--fs-small);
     line-height: 1.6;
-    color: #6e6e73;
+    color: var(--c-mute);
 }
 
 .store-cta .pill {
-    margin-top: clamp(28px, 3.4vw, 36px);
+    margin-top: clamp(24px, 3vw, 32px);
 }
 
-.store-cta .pill .arrow {
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.store-cta .pill:hover .arrow {
-    transform: translateX(4px);
-}
-
-/* ---------- 8. 地域提示弹窗（非中国大陆访问时出现） ---------- */
+/* ---------- 8. 地域提示弹窗 ---------- */
 
 .region-gate {
     position: fixed;
@@ -335,18 +299,16 @@ body.store .page-lead {
     align-items: center;
     justify-content: center;
     padding: clamp(20px, 4vw, 32px);
-    background: rgba(0, 0, 0, 0.32);
+    background: rgba(17, 17, 17, 0.36);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     animation: gate-fade 0.2s ease-out both;
 }
 
-/* .region-gate 的 display 会盖掉浏览器默认的 [hidden]，这里补回来 */
 .region-gate[hidden] {
     display: none;
 }
 
-/* 弹窗打开时锁住页面滚动 */
 html.gate-open,
 html.gate-open body {
     overflow: hidden;
@@ -355,66 +317,70 @@ html.gate-open body {
 .region-gate-panel {
     width: min(440px, 100%);
     padding: clamp(24px, 3vw, 30px);
-    border-radius: 22px;
-    background: #ffffff;
-    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.22);
-    animation: gate-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    border-radius: var(--r-card);
+    background: var(--c-white);
+    box-shadow: 0 28px 70px -28px rgba(0, 0, 0, 0.36);
+    animation: gate-rise 0.32s var(--ease-out) both;
 }
 
 .region-gate-title {
     margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: var(--font-weight-bold);
     line-height: 1.4;
     letter-spacing: -0.01em;
-    color: #1d1d1f;
+    color: var(--c-ink);
 }
 
 .region-gate-desc {
-    margin: 10px 0 0;
-    font-size: 0.9375rem;
+    margin: var(--s-1) 0 0;
+    font-size: var(--fs-small);
     line-height: 1.6;
-    color: #6e6e73;
+    color: var(--c-mute);
 }
 
 .region-gate-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
+    gap: var(--s-2);
     margin-top: clamp(22px, 3vw, 28px);
 }
 
 .region-gate-btn {
     min-width: 88px;
-    padding: 10px 24px;
-    border: 1px solid #d2d2d7;
-    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 24px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-pill);
     background: transparent;
-    font-family: inherit;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: #1d1d1f;
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--c-ink);
     cursor: pointer;
-    transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.16s ease;
+    transition: background-color 0.22s ease, border-color 0.22s ease,
+        color 0.22s ease, transform 0.16s ease;
 }
 
 .region-gate-btn:hover {
-    border-color: #1d1d1f;
+    border-color: var(--c-ink);
 }
 
 .region-gate-btn:active {
-    transform: scale(0.97);
+    transform: scale(0.975);
 }
 
+/* 主操作：实心品牌蓝 */
 .region-gate-btn--solid {
-    border-color: #1d1d1f;
-    background: #1d1d1f;
-    color: #ffffff;
+    border-color: var(--c-brand);
+    background: var(--c-brand);
+    color: var(--c-white);
 }
 
 .region-gate-btn--solid:hover {
-    background: #000000;
-    border-color: #000000;
+    border-color: var(--c-brand-deep);
+    background: var(--c-brand-deep);
 }
 
 @keyframes gate-fade {
@@ -429,7 +395,7 @@ html.gate-open body {
     }
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: none;
     }
 }
 
@@ -443,17 +409,15 @@ html.gate-open body {
 
 @media (max-width: 767px) {
     .store-hero {
-        height: 76vh;
         height: min(76svh, 620px);
         min-height: 420px;
     }
 
     .store-notice {
         font-size: 0.75rem;
-        padding: 14px 0;
+        padding: 12px 0;
     }
 
-    /* 窄屏一行放不下两段话，让分隔符换行后不顶在行首 */
     .store-notice .sep {
         display: block;
         height: 0;
@@ -461,29 +425,23 @@ html.gate-open body {
         margin: 0;
     }
 
-    .product-foot {
-        flex-wrap: wrap;
-    }
-
     .product-buy {
         flex: 1 1 auto;
-        justify-content: center;
     }
 
-    /* 窄屏按 HIG 竖排按钮：主操作「是」在上，「否」在下 */
+    /* 窄屏按 HIG 竖排按钮：主操作「是」在上 */
     .region-gate-actions {
         flex-direction: column-reverse;
-        gap: 10px;
+        gap: var(--s-2);
     }
 
     .region-gate-btn {
         width: 100%;
         min-width: 0;
-        padding: 12px 24px;
     }
 }
 
-/* ---------- 10. 尊重减弱动态效果 ---------- */
+/* ---------- 10. 减弱动态 ---------- */
 
 @media (prefers-reduced-motion: reduce) {
     .store-hero-title,
@@ -494,7 +452,6 @@ html.gate-open body {
 
     .product,
     .product-buy,
-    .store-cta .pill .arrow,
     .region-gate-btn {
         transition: none;
     }

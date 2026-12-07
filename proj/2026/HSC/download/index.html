@@ -14,24 +14,24 @@
     <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 
     <style>
-        /* 与首页一致的极简留白：白底黑字，靠字阶和一条细线建立仪式感 */
+        /* 与全站一致的极简留白：白底墨字，靠字阶与一条细线建立仪式感 */
         .unlock-main {
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: clamp(72px, 12vw, 140px) clamp(20px, 5vw, 40px);
+            padding: clamp(64px, 10vw, 120px) 0 clamp(72px, 9vw, 110px);
         }
 
         .unlock {
-            width: min(560px, 100%);
-            text-align: center;
+            width: min(calc(100% - var(--side) * 2), 560px);
+            text-align: left;
         }
 
         .unlock-icon {
-            width: 44px;
-            height: 44px;
-            margin: 0 auto 28px;
-            color: #86868b;
+            width: 40px;
+            height: 40px;
+            margin-bottom: var(--s-4);
+            color: var(--c-mute);
         }
 
         .unlock-icon svg {
@@ -46,62 +46,56 @@
 
         .unlock-title {
             margin: 0;
-            font-size: clamp(2.25rem, 5vw, 3.5rem);
-            font-weight: 600;
-            line-height: 1.05;
+            font-family: var(--font-display);
+            font-size: var(--fs-display);
+            font-weight: var(--font-weight-bold);
+            line-height: 1.08;
             letter-spacing: -0.03em;
-            color: #1d1d1f;
+            color: var(--c-ink);
         }
 
         .unlock-sub {
-            margin: 16px 0 0;
-            font-size: 1rem;
-            letter-spacing: 0.02em;
-            color: #86868b;
+            margin: var(--s-2) 0 0;
+            font-size: var(--fs-small);
+            letter-spacing: 0.01em;
+            color: var(--c-mute);
         }
 
-        .unlock-note {
-            margin: 0 auto;
-            max-width: 30em;
-            font-size: 0.9375rem;
-            line-height: 1.6;
-            color: #6e6e73;
-        }
-
-        /* 资源说明用细线列表，保持与首页工具清单同一语汇 */
+        /* 资源说明用细线列表，与首页工具清单同一语汇 */
         .unlock-list {
-            margin: 40px 0 0;
+            margin: var(--s-6) 0 0;
             padding: 0;
             list-style: none;
-            border-top: 1px solid #d2d2d7;
-            text-align: left;
+            border-top: 1px solid var(--c-line);
         }
 
         .unlock-list li {
             display: flex;
             justify-content: space-between;
-            gap: 24px;
-            padding: 14px 2px;
-            border-bottom: 1px solid #d2d2d7;
-            font-size: 0.9375rem;
-            color: #6e6e73;
+            gap: var(--s-4);
+            padding: var(--s-3) 0;
+            border-bottom: 1px solid var(--c-line);
+            font-size: var(--fs-small);
+            color: var(--c-mute);
         }
 
         .unlock-list strong {
-            font-weight: 500;
-            color: #1d1d1f;
+            font-weight: var(--font-weight-medium);
+            color: var(--c-ink);
         }
 
         .unlock-action {
-            margin-top: 40px;
+            margin-top: var(--s-6);
         }
 
         .unlock-foot {
-            margin: 28px 0 0;
+            margin: var(--s-4) 0 0;
             font-size: 0.75rem;
-            color: #86868b;
+            color: var(--c-mute);
         }
     </style>
+    <!-- Liquid Glass：全站按钮 / 卡片的玻璃光学层（最后加载，覆盖既有描边与底色） -->
+    <link rel="stylesheet" href="/css/liquid-glass.css">
 </head>
 <body class="page">
 
@@ -114,8 +108,6 @@
                     <path d="M17 6.5L18.5 8"/>
                 </svg>
             </div>
-
-            <p class="page-eyebrow">HSC · 会员资源</p>
             <h1 class="unlock-title">已解锁。</h1>
             <p class="unlock-sub">Exclusive for HSC members.</p>
 
@@ -134,5 +126,7 @@
         </div>
     </main>
 
+<!-- Liquid Glass 运行时：注入玻璃层、烘焙折射贴图、驱动弹簧 -->
+<script src="/js/liquid-glass.js"></script>
 </body>
 </html>

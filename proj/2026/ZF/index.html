@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>高三5班 · 滚动祝福</title>
 
+
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
     <!-- 改动说明（2026-10）：祝福墙保持无顶栏的全屏滚动，只补全站底栏；
          引入全局与子页面样式表，页脚与首页一致。 -->
     <script src="/js/components.js" data-chrome="footer"></script>
@@ -12,30 +16,24 @@
     <link rel="stylesheet" href="/css/pages.css">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        /* 祝福墙：全屏滚动，视觉沿用全站中性浅色系统（白底 / 墨字 / 细线） */
         body {
-            background: #fffef7;
-            background-image: radial-gradient(circle at 30% 40%, rgba(255, 235, 200, 0.3) 0%, transparent 50%),
-                radial-gradient(circle at 70% 80%, rgba(220, 240, 255, 0.3) 0%, transparent 50%);
-            font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Serif SC", "楷体", "KaiTi", serif;
+            height: 100vh;
+            height: 100dvh;
+            background: var(--c-white);
+            font-family: var(--font-ui);
             user-select: none;
         }
 
         /* 主滚动容器 */
         .scroll-wrapper {
-            width: 85%;
-            max-width: 850px;
-            flex: 1 1 auto;
+            width: min(calc(100% - var(--side) * 2), 760px);
+            flex: 1 1 0;
             min-height: 0;
             margin: 0 auto;
             overflow: hidden;
-            mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
-            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%);
         }
 
         .scroll-track {
@@ -45,32 +43,26 @@
         }
 
         .card {
-            background: rgba(255, 252, 245, 0.88);
-            backdrop-filter: blur(4px);
-            border: 1px solid #e6d7bd;
-            border-radius: 18px;
-            padding: 18px 22px;
-            margin: 14px 0;
-            box-shadow: 0 6px 16px rgba(140, 100, 50, 0.07);
+            background: var(--c-white);
+            border: 1px solid var(--c-line);
+            border-radius: var(--r-card-sm);
+            padding: var(--s-3) var(--s-4);
+            margin: var(--s-2) 0;
         }
 
         .parent-name {
-            font-weight: 700;
-            font-size: 1.1rem;
-            color: #5e3e1c;
+            font-size: var(--fs-small);
+            font-weight: var(--font-weight-bold);
+            color: var(--c-ink);
             margin-bottom: 6px;
-            border-bottom: 1px dotted #ddccaa;
             padding-bottom: 6px;
-        }
-
-        .parent-name::before {
-            content: "🌸 ";
+            border-bottom: 1px solid var(--c-line);
         }
 
         .blessing-text {
-            font-size: 1rem;
+            font-size: var(--fs-small);
             line-height: 1.75;
-            color: #3d3226;
+            color: var(--c-ink-2);
             white-space: pre-wrap;
         }
 
@@ -82,7 +74,15 @@
                 transform: translateY(-50%);
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .scroll-track {
+                animation: none;
+            }
+        }
     </style>
+    <!-- Liquid Glass：全站按钮 / 卡片的玻璃光学层（最后加载，覆盖既有描边与底色） -->
+    <link rel="stylesheet" href="/css/liquid-glass.css">
 </head>
 <body class="page immersive">
     <div class="scroll-wrapper" id="scrollWrapper">
@@ -150,5 +150,7 @@
         // 复制两份实现无缝循环
         track.innerHTML = cardHTML + cardHTML;
     </script>
+<!-- Liquid Glass 运行时：注入玻璃层、烘焙折射贴图、驱动弹簧 -->
+<script src="/js/liquid-glass.js"></script>
 </body>
 </html>

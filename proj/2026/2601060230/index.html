@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c0f0d">
 <title>【任殊啸】军魂筑梦 · 青春报国</title>
+
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <meta name="description" content="一支军号，三代人的回答——国防历史、军事科技、国家安全互动作品。">
+<script src="/js/components.js" data-chrome="footer"></script>
 <style>
 /* ============================================================
    军魂筑梦 · 青春报国  |  单页交互动画
@@ -967,7 +972,46 @@ figcaption { margin-top: 22px; }
   .sheet-backdrop { backdrop-filter: none; background: rgba(5, 7, 6, 0.94); }
 }
 
+/* ---------- 站点页脚（深色承载，与其他页面同一套结构与文案） ---------- */
+.footer {
+  padding: clamp(32px, 5vw, 48px) 0;
+  border-top: 1px solid rgba(233, 228, 216, 0.14);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(233, 228, 216, 0.55);
+}
+/* 与正文同一条内容列（main 的 660px 骨架） */
+.footer .container {
+  width: 100%;
+  max-width: 660px;
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.footer p { margin: 0 0 6px; color: inherit; }
+.footer .footer-slogan {
+  font-family: "Montserrat", var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(233, 228, 216, 0.72);
+}
+.footer a {
+  display: inline-block;
+  margin-right: 8px;
+  color: rgba(233, 228, 216, 0.6);
+  border-bottom: 1px solid transparent;
+}
+.footer a:hover { color: #F2F2F2; border-bottom-color: rgba(242, 242, 242, 0.5); }
+.footer img { display: inline-block; vertical-align: -5px; margin-right: 4px; }
+#footer-tagline { margin-top: 12px; max-width: 640px; font-size: 11px; color: rgba(233, 228, 216, 0.44); }
+
+/* 键盘焦点：品牌蓝轮廓（手册第 9 节），不影响作品本身的配色 */
+:focus-visible { outline: 2px solid #165BCA; outline-offset: 2px; }
+
 </style>
+    <!-- Liquid Glass：全站按钮 / 卡片的玻璃光学层（最后加载，覆盖既有描边与底色） -->
+    <link rel="stylesheet" href="/css/liquid-glass.css">
 </head>
 <body>
 
@@ -1906,5 +1950,7 @@ figcaption { margin-top: 22px; }
 })();
 
 </script>
+<!-- Liquid Glass 运行时：注入玻璃层、烘焙折射贴图、驱动弹簧 -->
+<script src="/js/liquid-glass.js"></script>
 </body>
 </html>
