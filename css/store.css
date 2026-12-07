@@ -135,6 +135,11 @@ body.store .page-head {
     gap: var(--grid-gap);
 }
 
+/* 推荐位：套装占满整行（3 件商品时避免末行半边留白） */
+.product--feature {
+    grid-column: 1 / -1;
+}
+
 .product {
     position: relative;
     display: flex;
@@ -201,6 +206,14 @@ body.store .page-head {
     margin-left: 5px;
     font-size: var(--fs-caption);
     color: var(--c-mute);
+}
+
+/* 划线原价（仅推荐位套装使用） */
+.product-was {
+    margin-left: 8px;
+    font-size: var(--fs-caption);
+    color: var(--c-mute);
+    text-decoration: line-through;
 }
 
 /* 主操作：实心品牌蓝 */
