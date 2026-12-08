@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵感池 · Hoooooot's</title>
+    <meta name="description" content="小组内部的视频灵感共享板。">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/tool-shell.css">
+    <link rel="stylesheet" href="/css/insp.css">
+    <link rel="stylesheet" href="/css/liquid-glass.css">
+
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+</head>
+<body class="page tool insp">
+
+    <!-- ==================== 统一顶栏 ==================== -->
+    <header class="appbar">
+        <div class="appbar-in appbar-in--insp">
+            <div class="brand-cluster">
+                <a class="brand" href="https://hoooooot-gem.github.io/" aria-label="返回 Hoooooot's 首页">
+                    <img src="/images/favicon.svg" alt="" width="20" height="20">
+                    <span class="brand-name">Hoooooot's</span>
+                </a>
+                <span class="brand-sep" aria-hidden="true">/</span>
+                <span class="brand-page">灵感池</span>
+            </div>
+
+            <div class="insp-account insp-glassoff" id="account" hidden>
+                <button class="insp-who" id="whoBtn" type="button" title="修改昵称" aria-label="修改昵称"></button>
+                <button class="insp-quit" id="quitBtn" type="button">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 登录 ==================== -->
+    <main id="gate" hidden>
+        <div class="wrap wrap--narrow">
+            <div class="gate-card card">
+                <h1 class="gate-title">灵感池</h1>
+                <form class="gate-form" id="gateForm" novalidate>
+                    <div class="field">
+                        <label class="field-label" for="mail">邮箱</label>
+                        <input class="field-input" id="mail" name="mail" type="email"
+                               autocomplete="username" autocapitalize="off" spellcheck="false" required>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="pwd">密码</label>
+                        <input class="field-input" id="pwd" name="pwd" type="password"
+                               autocomplete="current-password" required>
+                    </div>
+                    <p class="field-error" id="gateError" role="alert" hidden></p>
+                    <button class="btn-primary btn-block" id="gateSubmit" type="submit">登录</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 主内容 ==================== -->
+    <main id="app" hidden>
+        <div class="wrap">
+
+            <div class="insp-head">
+                <div class="pagehead">
+                    <h1 class="pagehead-title">灵感池</h1>
+                </div>
+                <button class="btn-primary" id="addBtn" type="button">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                    添加灵感
+                </button>
+            </div>
+
+            <div class="insp-bar">
+                <div class="seg" id="filters" role="group" aria-label="筛选">
+                    <button class="text-btn is-on" type="button" data-filter="all">全部</button>
+                    <button class="text-btn" type="button" data-filter="todo">未完成</button>
+                    <button class="text-btn" type="button" data-filter="done">已完成</button>
+                </div>
+
+                <div class="insp-search">
+                    <svg class="insp-search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.4"/>
+                        <path d="M10.6 10.6 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                    </svg>
+                    <input id="q" type="search" class="insp-search-input"
+                           placeholder="搜索" aria-label="搜索标题、描述或作者" autocomplete="off">
+                </div>
+
+                <label class="insp-sort">
+                    <span class="visually-hidden">排序</span>
+                    <select id="sort" class="insp-sort-select">
+                        <option value="new">最新</option>
+                        <option value="rating">评分</option>
+                        <option value="old">最早</option>
+                    </select>
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M4 6.5 8 10.5l4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </label>
+            </div>
+
+            <p class="insp-stat" id="stat" aria-live="polite"></p>
+
+            <section class="insp-grid" id="grid" aria-busy="true"></section>
+
+            <div class="insp-empty" id="empty" hidden>
+                <p class="insp-empty-text">还没有灵感。</p>
+                <button class="btn-ghost" id="emptyAddBtn" type="button">写第一条</button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==================== 统一底栏 ==================== -->
+    <footer class="shellfoot">
+        <div class="shellfoot-in">
+            <span class="foot-slogan">MAGNIFY THE WORLD.</span>
+            <span class="foot-brand">Hoooooot's</span>
+            <div class="foot-meta">
+                <span>© 2026 Hoooooot</span>
+                <a href="https://icp.gov.moe/?keyword=20266985" target="_blank" rel="noopener">萌ICP备20266985号</a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="layer"></div>
+    <div class="insp-toasts" id="toasts" role="status" aria-live="polite"></div>
+
+    <script src="vendor/supabase.js"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+    <script src="/js/liquid-glass.js"></script>
+</body>
+</html>
