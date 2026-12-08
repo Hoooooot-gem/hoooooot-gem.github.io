@@ -9,6 +9,7 @@
 - 页面：`https://hoooooot-gem.github.io/insp/`
 - 站内没有任何入口，不放进导航，靠地址直达
 - 已带 `noindex`，不会被搜索引擎收录
+- **仅深色模式**：只覆盖 `body.insp` 下的令牌，主页与其它工具页不受影响；页脚直接复用全站 `footer.html`（`components.js` 注入）
 
 ## 目录
 
@@ -62,7 +63,7 @@ on conflict (user_id) do nothing;
 
 ## 没填 config.js 时
 
-自动进入本地演示模式：数据存 localStorage（key `insp.demo.v1`），带 3 条示例。
+自动进入本地演示模式：数据存 localStorage（key `insp.demo.v2`），带 3 条示例。
 只用于看交互，刷新后仍在，换个浏览器就重置。演示模式不显示「退出」。
 
 已经接好云端之后，仍可在地址后面加 `?demo=1` 强制进入演示态，用来调样式而不碰线上数据：

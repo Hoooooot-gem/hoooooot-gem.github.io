@@ -189,10 +189,10 @@
 
     /* ---------- 4. 数据层：localStorage ---------- */
 
-    var DEMO_KEY = 'insp.demo.v1';
+    var DEMO_KEY = 'insp.demo.v2';
 
     function svgBlock() {
-        var s = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#EFEFEF"/><circle cx="160" cy="90" r="34" fill="none" stroke="#D2D2D2" stroke-width="6"/></svg>';
+        var s = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#1C1C22"/><circle cx="160" cy="90" r="34" fill="none" stroke="#3A3A44" stroke-width="6"/></svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
     }
 
@@ -774,8 +774,13 @@
         scrim.className = 'sheet-scrim';
         scrim.innerHTML = '<div class="sheet' + (opts.wide ? ' sheet--wide' : '') + (opts.narrow ? ' sheet--narrow' : '') +
             '" role="dialog" aria-modal="true" aria-label="' + esc(opts.title) + '">' +
-            '<div class="sheet-head insp-glassoff"><h2>' + esc(opts.title) + '</h2>' +
-            '<button class="sheet-close" type="button" aria-label="关闭">' + ICON_X + '</button></div>' +
+            '<div class="sheet-head">' +
+                '<div class="sheet-head-text">' +
+                    '<h2>' + esc(opts.title) + '</h2>' +
+                    (opts.sub ? '<p class="sheet-sub">' + opts.sub + '</p>' : '') +
+                '</div>' +
+                '<button class="sheet-close" type="button" aria-label="关闭">' + ICON_X + '</button>' +
+            '</div>' +
             '<div class="sheet-body">' + (opts.body || '') + '</div>' +
             (opts.foot ? '<div class="sheet-foot">' + opts.foot + '</div>' : '') +
             '</div>';
@@ -1015,7 +1020,7 @@
             if (isHttp(it.result_url)) {
                 out += '<a class="detail-link" href="' + esc(it.result_url) + '" target="_blank" rel="noopener noreferrer">成品' + ICON_EXT + '</a>';
             }
-            return out ? '<div class="detail-links">' + out + '</div>' : '';
+            return out ? '<div class="detail-aux">' + out + '</div>' : '';
         }
 
         function nameOf(uid) {
@@ -1085,7 +1090,11 @@
                     '</div>';
             }).join('');
 
-            return '<div class="detail-comments">' + list +
+            return '<div class="detail-comments">' +
+                (it.comments.length
+                    ? '<p class="detail-block-title">评价 · ' + it.comments.length + '</p>'
+                    : '') +
+                list +
                 '<form class="comment-form" id="cf">' +
                     '<textarea id="cf-text" rows="1" maxlength="2000" placeholder="评价" aria-label="评价"></textarea>' +
                     '<button class="btn-primary" type="submit">发送</button>' +
@@ -1096,7 +1105,9 @@
         function bodyHTML() {
             return mediaHTML() +
                 (it.description ? '<p class="detail-desc">' + esc(it.description) + '</p>' : '') +
-                linksHTML() + rateHTML() + commentsHTML();
+                linksHTML() +
+                '<section class="detail-block">' + rateHTML() + '</section>' +
+                '<section class="detail-block">' + commentsHTML() + '</section>';
         }
 
         function footHTML() {
@@ -1112,8 +1123,16 @@
                     : '');
         }
 
+        function subHTML() {
+            return '<span>' + esc(it.author_name || '成员') + '</span>' +
+                '<span class="sheet-sub-sep">·</span>' +
+                '<span>' + timeAgo(it.created_at) + '</span>' +
+                (it.completed ? '<span class="sheet-sub-chip">已完成</span>' : '');
+        }
+
         var h = openSheet({
             title: it.title,
+            sub: subHTML(),
             wide: true,
             autofocus: false,
             body: bodyHTML(),
@@ -1136,6 +1155,8 @@
                 mine = it.created_by === state.me.id;
             }
             $('.sheet-head h2', h.el).textContent = it.title;
+            var subEl = $('.sheet-sub', h.el);
+            if (subEl) subEl.innerHTML = subHTML();
             body.innerHTML = bodyHTML();
             $('.sheet-foot', h.el).innerHTML = footHTML();
             wire();

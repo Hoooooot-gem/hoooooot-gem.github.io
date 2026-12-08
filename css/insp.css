@@ -651,19 +651,47 @@ body.insp #gate {
     display: flex;
     align-items: flex-start;
     gap: var(--s-3);
-    padding: 20px 20px 14px 24px;
+    padding: 22px 20px 16px 24px;
     flex: none;
 }
 
-.sheet-head h2 {
+.sheet-head-text {
     flex: 1;
     min-width: 0;
+}
+
+.sheet-head h2 {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: 1.25rem;
     font-weight: var(--font-weight-bold);
-    line-height: 1.4;
-    letter-spacing: -0.005em;
+    line-height: 1.32;
+    letter-spacing: -0.014em;
     color: var(--c-ink);
+}
+
+/* 标题下的归属行：谁、什么时候、什么状态 */
+.sheet-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 8px 0 0;
+    font-size: var(--fs-caption);
+    line-height: 1.4;
+    color: var(--c-mute);
+}
+
+.sheet-sub-sep {
+    color: var(--c-line-strong, rgba(0, 0, 0, 0.24));
+}
+
+.sheet-sub-chip {
+    padding: 2px 9px;
+    border-radius: var(--r-pill);
+    background: var(--c-surface);
+    font-size: 12px;
+    font-weight: var(--font-weight-medium);
+    color: var(--c-ink-2);
 }
 
 .sheet-close {
@@ -844,8 +872,8 @@ body.insp #gate {
 }
 
 .detail-thumb {
-    width: 64px;
-    height: 44px;
+    width: 56px;
+    height: 40px;
     flex: none;
     padding: 0;
     border: 1px solid var(--c-line);
@@ -853,7 +881,7 @@ body.insp #gate {
     overflow: hidden;
     background: var(--c-surface);
     cursor: pointer;
-    opacity: 0.7;
+    opacity: 0.72;
     transition: opacity 0.18s ease, border-color 0.18s ease;
 }
 
@@ -869,36 +897,52 @@ body.insp #gate {
     border-color: var(--c-ink);
 }
 
+/* 核心内容：比辅助信息大一号，读起来是主角 */
 .detail-desc {
-    margin: 0 0 var(--s-3);
-    font-size: var(--fs-small);
-    line-height: 1.72;
-    color: var(--c-ink-2);
+    margin: 18px 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    color: var(--c-ink);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-.detail-links {
+/* 辅助信息：参考链接做成可按的玻璃小片 */
+.detail-aux {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 18px;
-    margin-bottom: var(--s-4);
+    gap: 8px;
+    margin: 16px 0 0;
 }
 
 .detail-link {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     font-size: var(--fs-caption);
     font-weight: var(--font-weight-medium);
     color: var(--c-brand);
     text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-out);
 }
 
 .detail-link:hover {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(22, 91, 202, 0.28);
     color: var(--c-brand-deep);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: none;
+}
+
+.detail-link:active {
+    transform: scale(0.98);
 }
 
 .detail-link svg {
@@ -906,13 +950,27 @@ body.insp #gate {
     height: 11px;
 }
 
+/* 分段：内容 / 评分 / 评价，各段之间一条细线 + 统一留白 */
+.detail-block {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--c-line);
+}
+
+.detail-block-title {
+    margin: 0 0 12px;
+    font-size: var(--fs-caption);
+    font-weight: var(--font-weight-medium);
+    color: var(--c-mute);
+}
+
 .detail-rate {
     display: flex;
     align-items: center;
     gap: var(--s-3);
     flex-wrap: wrap;
-    padding: var(--s-3) 0;
-    border-top: 1px solid var(--c-line);
+    padding: 0;
+    border-top: 0;
 }
 
 .stars {
@@ -1355,4 +1413,266 @@ body.insp #gate {
     .sk {
         animation: none;
     }
+}
+
+/* ---------- 9. 表单控件的玻璃表面 ----------
+   参考实现的折射只作用在按钮上，输入类控件统一给「同一套表面语言」：
+   半透明底 + 内高光 + 细描边 + 焦点时轻微抬起。
+   不加渐变、不改品牌蓝。 */
+
+.field-input,
+.insp-search-input,
+.insp-sort-select,
+.comment-form textarea {
+    background: rgba(255, 255, 255, 0.66);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(0, 0, 0, 0.075);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 1px 2px rgba(0, 0, 0, 0.03);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, transform 0.2s var(--ease-out);
+}
+
+.field-input:hover,
+.insp-search-input:hover,
+.insp-sort-select:hover,
+.comment-form textarea:hover {
+    border-color: rgba(0, 0, 0, 0.14);
+    background: rgba(255, 255, 255, 0.82);
+}
+
+.field-input:focus,
+.insp-search-input:focus,
+.insp-sort-select:focus,
+.comment-form textarea:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.96);
+    border-color: var(--c-brand);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 0 0 3px var(--c-brand-tint);
+}
+
+/* 复选：未选中时是玻璃方块，选中后交回品牌蓝实心 */
+.card-done input:not(:checked) + .box,
+.detail-done input:not(:checked) + .box {
+    background: rgba(255, 255, 255, 0.7);
+    -webkit-backdrop-filter: blur(10px) saturate(170%);
+    backdrop-filter: blur(10px) saturate(170%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.detail-done:hover input:not(:checked) + .box {
+    border-color: rgba(0, 0, 0, 0.22);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+/* 主操作保持实心品牌蓝，只补一层玻璃高光与按下反馈 */
+.btn-primary {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 1px 2px rgba(22, 91, 202, 0.22);
+    transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s var(--ease-out);
+}
+
+.btn-primary:hover {
+    background: var(--c-brand-deep);
+}
+
+.btn-primary:active {
+    transform: scale(0.985);
+    box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.12),
+        0 1px 1px rgba(22, 91, 202, 0.18);
+}
+
+.btn-primary:disabled {
+    transform: none;
+    box-shadow: none;
+}
+
+/* ==================== 10. 灵感池：仅深色 ====================
+   只改 body.insp 下的令牌，主页与其它工具页保持原样。
+   共享 footer.html 也继承这里的颜色，不用单独适配。 */
+
+body.insp {
+    color-scheme: dark;
+
+    --c-white: #0E0E10;
+    --c-ink: #F4F4F6;
+    --c-ink-2: #CBCBD2;
+    --c-mute: #8C8C96;
+    --c-line: #2A2A31;
+    --c-line-strong: #45454F;
+    --c-surface: #19191E;
+    --c-brand: #91B8FF;          /* 文字与描边的蓝，暗底上要够亮 */
+    --c-brand-deep: #BBD3FF;
+    --c-brand-tint: rgba(145, 184, 255, 0.18);
+    --brand-solid: #165BCA;      /* 实心按钮仍用官方品牌蓝 */
+
+    --ts-bg: #0E0E10;
+    --ts-ink: #F4F4F6;
+    --ts-ink-2: #CBCBD2;
+    --ts-ink-3: #8C8C96;
+    --ts-ink-4: #72727C;
+    --ts-line: #2A2A31;
+    --ts-line-strong: #45454F;
+    --ts-surface: #19191E;
+    --ts-surface-2: #22222A;
+    --ts-bar: rgba(18, 18, 22, 0.82);
+    --ts-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+    --glass-bg: rgba(42, 42, 50, 0.66);
+    --glass-bg-hover: rgba(52, 52, 62, 0.88);
+    --glass-bg-focus: rgba(32, 32, 40, 0.96);
+    --glass-line: rgba(255, 255, 255, 0.10);
+    --glass-line-hover: rgba(255, 255, 255, 0.22);
+    --glass-hi: rgba(255, 255, 255, 0.10);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* 硬编码的浅色底 / 描边 */
+body.insp .appbar {
+    border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    body.insp .appbar {
+        background: rgba(18, 18, 22, 0.96);
+    }
+}
+
+body.insp .text-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+body.insp .card-insp:hover {
+    border-color: var(--c-line-strong);
+    box-shadow: none;
+}
+
+body.insp .insp-quit {
+    border-color: var(--c-line-strong);
+    box-shadow: none;
+}
+
+body.insp .insp-toast {
+    background: rgba(38, 38, 46, 0.96);
+    border: 1px solid var(--glass-line);
+    box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.8);
+}
+
+body.insp .sheet-scrim {
+    background: rgba(0, 0, 0, 0.62);
+}
+
+body.insp .sheet-scrim.is-stacked {
+    background: rgba(0, 0, 0, 0.42);
+}
+
+body.insp .sheet {
+    border-color: var(--glass-line);
+    box-shadow: 0 32px 64px -32px rgba(0, 0, 0, 0.8);
+}
+
+body.insp .gate-panel {
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.4),
+        0 28px 56px -44px rgba(0, 0, 0, 0.9);
+}
+
+body.insp .sk {
+    background: linear-gradient(90deg, #24242B 25%, #303038 37%, #24242B 63%);
+}
+
+/* 实心主操作：背景回到品牌蓝，文字保持白 */
+body.insp .btn-primary,
+body.insp .text-btn.is-on,
+body.insp .text-btn.is-on:hover,
+body.insp .tab.is-active,
+body.insp .tab.is-active:hover,
+body.insp .insp-toast.is-bad {
+    background: var(--brand-solid);
+    border-color: var(--brand-solid);
+    color: #FFFFFF;
+}
+
+body.insp .card-done input:checked + .box,
+body.insp .detail-done input:checked + .box {
+    background: var(--brand-solid);
+    border-color: var(--brand-solid);
+}
+
+body.insp .card-done input:checked + .box svg,
+body.insp .detail-done input:checked + .box svg {
+    color: #FFFFFF;
+}
+
+body.insp .btn-primary {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+body.insp .btn-primary:hover {
+    background: #2A6BDD;
+}
+
+/* 玻璃控件换暗面 */
+body.insp .field-input,
+body.insp .insp-search-input,
+body.insp .insp-sort-select,
+body.insp .comment-form textarea {
+    background: var(--glass-bg);
+    border-color: var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+
+body.insp .field-input:hover,
+body.insp .insp-search-input:hover,
+body.insp .insp-sort-select:hover,
+body.insp .comment-form textarea:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-line-hover);
+}
+
+body.insp .field-input:focus,
+body.insp .insp-search-input:focus,
+body.insp .insp-sort-select:focus,
+body.insp .comment-form textarea:focus {
+    background: var(--glass-bg-focus);
+    border-color: var(--c-brand);
+    box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 3px var(--c-brand-tint);
+}
+
+body.insp .card-done input:not(:checked) + .box,
+body.insp .detail-done input:not(:checked) + .box {
+    background: var(--glass-bg);
+    border-color: var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+
+body.insp .detail-done:hover input:not(:checked) + .box {
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-line-hover);
+}
+
+body.insp .detail-link {
+    background: var(--glass-bg);
+    border-color: var(--glass-line);
+    box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+
+body.insp .detail-link:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-line-hover);
+    color: var(--c-brand-deep);
+}
+
+/* 站点图标原稿是白底，暗色顶栏里反相成深底浅字 */
+body.insp .brand img {
+    filter: invert(1);
 }
