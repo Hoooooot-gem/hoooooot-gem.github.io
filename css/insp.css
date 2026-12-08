@@ -1671,8 +1671,3 @@ body.insp .detail-link:hover {
     border-color: var(--glass-line-hover);
     color: var(--c-brand-deep);
 }
-
-/* 站点图标原稿是白底，暗色顶栏里反相成深底浅字 */
-body.insp .brand img {
-    filter: invert(1);
-}
