@@ -333,6 +333,24 @@ begin
 end $$;
 
 -- ============================================================
+--  一次性修复：把历史遗留的旧昵称对齐到 profiles 当前值
+--  （早期版本只在新建时写入 author_name，改名后旧卡片会留旧名字）
+--  可重复执行，已经是新名字的行不会被动到。
+-- ============================================================
+
+update public.inspirations i
+   set author_name = p.nickname
+  from public.profiles p
+ where i.created_by = p.id
+   and i.author_name is distinct from p.nickname;
+
+update public.comments c
+   set author_name = p.nickname
+  from public.profiles p
+ where c.user_id = p.id
+   and c.author_name is distinct from p.nickname;
+
+-- ============================================================
 --  完成
 --  还要做两件控制台里的事：
 --   1. Authentication → Sign In / Providers → 关掉 Anonymous sign-ins
