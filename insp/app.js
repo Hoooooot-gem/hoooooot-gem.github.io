@@ -19,8 +19,10 @@
         MAX_IMAGES: 4
     }, window.APP_CONFIG || {});
 
-    /* ?demo=1 强制走本地演示，方便不碰线上数据地调样式 */
+    /* ?demo=1 强制走本地演示，方便不碰线上数据地调样式
+       ?demo=1&as=user 可模拟非管理员视角 */
     var FORCE_DEMO = /[?&]demo=1\b/.test(location.search);
+    var DEMO_ADMIN = !/[?&]as=user\b/.test(location.search);
     var HAS_BACKEND = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY) && !FORCE_DEMO;
 
     /* ---------- 1. 小工具 ---------- */
@@ -108,6 +110,8 @@
 
     var state = {
         me: null,
+        isAdmin: false,
+        profiles: [],
         items: [],
         filter: 'all',
         q: '',
@@ -277,6 +281,7 @@
 
         boot: function () {
             state.me = { id: 'demo-you', email: 'demo@local', nickname: '游' };
+            state.isAdmin = DEMO_ADMIN;
             return Promise.resolve(state.me);
         },
 
@@ -287,10 +292,19 @@
             return Promise.resolve();
         },
 
+        profiles: function () {
+            return Promise.resolve([
+                { id: 'demo-you', nickname: state.me.nickname },
+                { id: 'demo-lin', nickname: '林' }
+            ]);
+        },
+
         setNickname: function (name) {
             var list = demoRead();
+            var old = state.me.nickname;
             list.forEach(function (it) {
                 if (it.created_by === state.me.id) it.author_name = name;
+                if (old && it.completed_by === old) it.completed_by = name;
                 (it.comments || []).forEach(function (c) {
                     if (c.user_id === state.me.id) c.author_name = name;
                 });
@@ -342,14 +356,18 @@
         },
 
         rate: function (id, score) {
+            return demoStore.rateFor(id, state.me.id, score);
+        },
+
+        rateFor: function (id, uid, score) {
             var list = demoRead();
             list.forEach(function (it) {
                 if (it.id !== id) return;
                 it.ratings = it.ratings || [];
                 var hit = null;
-                it.ratings.forEach(function (r) { if (r.user_id === state.me.id) hit = r; });
+                it.ratings.forEach(function (r) { if (r.user_id === uid) hit = r; });
                 if (hit) hit.score = score;
-                else it.ratings.push({ user_id: state.me.id, score: score });
+                else it.ratings.push({ user_id: uid, score: score });
             });
             demoWrite(list);
             return Promise.resolve();
@@ -465,13 +483,34 @@
             });
         },
 
+        profiles: function () {
+            return client.from('profiles').select('id, nickname').then(function (r) {
+                return (r && r.data) ? r.data : [];
+            });
+        },
+
+        /* 昵称改名走服务端函数：作者名、评论作者名、完成人一次事务改完 */
         setNickname: function (name) {
-            var uid = state.me.id;
-            return client.from('profiles').upsert({ id: uid, nickname: name, updated_at: new Date().toISOString() })
-                .then(function (r) {
-                    if (r.error) throw r.error;
-                    state.me.nickname = name;
-                });
+            return client.rpc('set_nickname', { p_nick: name }).then(function (r) {
+                if (r.error) {
+                    /* 后端还没跑新脚本时，退回到逐表更新，至少不漏卡片作者名 */
+                    return client.from('profiles')
+                        .upsert({ id: state.me.id, nickname: name, updated_at: new Date().toISOString() })
+                        .then(function () {
+                            return client.from('inspirations')
+                                .update({ author_name: name })
+                                .eq('created_by', state.me.id);
+                        })
+                        .then(function () {
+                            return client.from('comments')
+                                .update({ author_name: name })
+                                .eq('user_id', state.me.id);
+                        });
+                }
+                state.me.nickname = name;
+            }).then(function () {
+                state.me.nickname = name;
+            });
         },
 
         list: function () {
@@ -516,9 +555,14 @@
         },
 
         rate: function (id, score) {
+            return cloudStore.rateFor(id, state.me.id, score);
+        },
+
+        /* 管理员替别人改分也走这里 */
+        rateFor: function (id, uid, score) {
             return client.from('ratings').upsert({
                 inspiration_id: id,
-                user_id: state.me.id,
+                user_id: uid,
                 score: score,
                 updated_at: new Date().toISOString()
             }, { onConflict: 'inspiration_id,user_id' }).then(function (r) {
@@ -564,6 +608,14 @@
         }
     };
 
+    function loadAdmin() {
+        return client.rpc('is_admin').then(function (r) {
+            state.isAdmin = !!(r && !r.error && r.data === true);
+        }).catch(function () {
+            state.isAdmin = false;
+        });
+    }
+
     function loadProfile(user) {
         return client.from('profiles').select('nickname').eq('id', user.id).maybeSingle()
             .then(function (r) {
@@ -577,6 +629,9 @@
                 return client.from('profiles')
                     .upsert({ id: user.id, nickname: fallback, updated_at: new Date().toISOString() })
                     .then(function () { return state.me; });
+            })
+            .then(function (me) {
+                return loadAdmin().then(function () { return me; });
             });
     }
 
@@ -699,9 +754,12 @@
         }
         return store.list().then(function (items) {
             state.items = items;
+            if (!state.isAdmin || !store.profiles) return null;
+            return store.profiles().then(function (ps) { state.profiles = ps || []; });
+        }).then(function () {
             state.loading = false;
             render();
-            if (state.sheet && state.sheet.onRemote) state.sheet.onRemote(items);
+            if (state.sheet && state.sheet.onRemote) state.sheet.onRemote(state.items);
         }).catch(function (e) {
             state.loading = false;
             render();
@@ -960,12 +1018,17 @@
             return out ? '<div class="detail-links">' + out + '</div>' : '';
         }
 
+        function nameOf(uid) {
+            if (state.me && state.me.id === uid) return state.me.nickname;
+            var hit = '';
+            (state.profiles || []).forEach(function (p) { if (p.id === uid) hit = p.nickname; });
+            return hit || '成员';
+        }
+
         function rateHTML() {
-            /* 自己的灵感不参与打分，但星级始终显示：直接消失会让人以为功能没了 */
-            var canRate = !mine;
-            var filled = canRate
-                ? (it.myScore || 0)
-                : (it.avg ? Math.round(it.avg) : 0);
+            /* 星级永远反映「所有人打分的平均」，自己的分单独标注 */
+            var canRate = !mine || state.isAdmin;
+            var filled = it.avg == null ? 0 : Math.round(it.avg);
 
             var stars = '<div class="stars insp-glassoff' + (canRate ? '' : ' is-static') +
                 '" role="group" aria-label="' + (canRate ? '打分' : '平均分') + '">';
@@ -973,20 +1036,45 @@
             for (var i = 1; i <= 5; i++) {
                 var cls = 'star-btn' + (i <= filled ? ' is-on' : '');
                 stars += canRate
-                    ? '<button class="' + cls + '" type="button" data-score="' + i + '" aria-label="' + i + ' 分">' + ICON_STAR + '</button>'
+                    ? '<button class="' + cls + '" type="button" data-score="' + i + '" aria-label="打 ' + i + ' 分">' + ICON_STAR + '</button>'
                     : '<span class="' + cls + '">' + ICON_STAR + '</span>';
             }
             stars += '</div>';
 
+            var mineNote = it.myScore
+                ? '<span class="rate-mine">你 ' + it.myScore + ' 分</span>'
+                : '';
+
             return '<div class="detail-rate">' + stars +
                 '<span class="detail-rate-num">' + (it.avg == null ? '未评分' : it.avg.toFixed(1)) + '</span>' +
                 (it.scoreCount ? '<span class="detail-rate-meta">' + it.scoreCount + ' 人评</span>' : '') +
-                '</div>';
+                mineNote + '</div>' +
+                (state.isAdmin ? adminRatesHTML() : '');
+        }
+
+        /* 管理员：逐个用户改分 */
+        function adminRatesHTML() {
+            if (!it.scores.length) return '';
+
+            var rows = it.scores.map(function (r) {
+                var s = '';
+                for (var i = 1; i <= 5; i++) {
+                    s += '<button class="star-btn star-btn--sm' + (i <= r.score ? ' is-on' : '') +
+                        '" type="button" data-uid="' + esc(r.user_id) + '" data-score="' + i +
+                        '" aria-label="' + i + ' 分">' + ICON_STAR + '</button>';
+                }
+                return '<div class="rate-person">' +
+                    '<span class="rate-name">' + esc(nameOf(r.user_id)) + '</span>' +
+                    '<div class="stars insp-glassoff">' + s + '</div>' +
+                    '</div>';
+            }).join('');
+
+            return '<div class="rate-people insp-glassoff">' + rows + '</div>';
         }
 
         function commentsHTML() {
             var list = it.comments.map(function (c) {
-                var own = c.user_id === state.me.id;
+                var own = c.user_id === state.me.id || state.isAdmin;
                 return '<div class="comment">' +
                     '<div class="comment-head insp-glassoff">' +
                         '<span class="comment-who">' + esc(c.author_name || '成员') + '</span>' +
@@ -1018,7 +1106,7 @@
                     '<span>' + (it.completed ? '已完成 · ' + esc(it.completed_by || '') : '标记已完成') + '</span>' +
                 '</label>' +
                 '<span class="grow"></span>' +
-                (mine
+                ((mine || state.isAdmin)
                     ? '<button class="btn-ghost" data-x="edit" type="button">编辑</button>' +
                       '<button class="btn-ghost" data-x="del" type="button">删除</button>'
                     : '');
@@ -1057,11 +1145,24 @@
             return refresh(true).then(function () { paint(); });
         }
 
-        /* 评论删除：body 节点常驻，只挂一次 */
+        /* 评论删除 + 打分：body 节点常驻，只挂一次，内部按 data 属性分派 */
         body.addEventListener('click', function (e) {
-            var b = e.target.closest('[data-del]');
-            if (!b) return;
-            store.removeComment(b.getAttribute('data-del')).then(repaint).catch(function (err) {
+            var del = e.target.closest('[data-del]');
+            if (del) {
+                store.removeComment(del.getAttribute('data-del')).then(repaint).catch(function (err) {
+                    toast(errText(err), true);
+                });
+                return;
+            }
+
+            var st = e.target.closest('.star-btn');
+            if (!st) return;
+
+            var score = Number(st.getAttribute('data-score'));
+            var uid = st.getAttribute('data-uid');
+            var job = uid ? store.rateFor(it.id, uid, score) : store.rate(it.id, score);
+
+            job.then(repaint).catch(function (err) {
                 toast(errText(err), true);
             });
         });
@@ -1074,17 +1175,6 @@
                     if (!b) return;
                     picIndex = Number(b.getAttribute('data-i'));
                     paint();
-                });
-            }
-
-            var stars = $('.stars', body);
-            if (stars && !mine) {
-                stars.addEventListener('click', function (e) {
-                    var b = e.target.closest('.star-btn');
-                    if (!b) return;
-                    store.rate(it.id, Number(b.getAttribute('data-score'))).then(repaint).catch(function (err) {
-                        toast(errText(err), true);
-                    });
                 });
             }
 
@@ -1313,6 +1403,8 @@
             store.signOut().then(function () {
                 state.items = [];
                 state.me = null;
+                state.isAdmin = false;
+                state.profiles = [];
                 if (store.mode === 'cloud' && window.LiquidGlass) window.LiquidGlass.refresh();
                 showGate();
                 $('#mail').value = '';

@@ -40,9 +40,13 @@
 
     <!-- ==================== 登录 ==================== -->
     <main id="gate" hidden>
-        <div class="wrap wrap--narrow">
-            <div class="gate-card card">
-                <h1 class="gate-title">灵感池</h1>
+        <div class="wrap gate-wrap">
+            <section class="gate-hero">
+                <h1 class="gate-h1">灵感池</h1>
+                <p class="gate-lede">收下看到的片子，一起打分，挑出真值得做的那几条。</p>
+            </section>
+
+            <section class="gate-panel">
                 <form class="gate-form" id="gateForm" novalidate>
                     <div class="field">
                         <label class="field-label" for="mail">邮箱</label>
@@ -57,7 +61,7 @@
                     <p class="field-error" id="gateError" role="alert" hidden></p>
                     <button class="btn-primary btn-block" id="gateSubmit" type="submit">登录</button>
                 </form>
-            </div>
+            </section>
         </div>
     </main>
 

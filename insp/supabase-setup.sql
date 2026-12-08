@@ -81,6 +81,77 @@ grant select, insert, update, delete
   to authenticated;
 
 -- ============================================================
+--  管理员
+--  admins 里有一行 = 全局权限：改任何卡片内容、删任何卡片/评论、
+--  改任何人的评分。判断函数用 security definer，避免 RLS 递归。
+-- ============================================================
+
+create table if not exists public.admins (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+grant select on public.admins to authenticated;
+
+alter table public.admins enable row level security;
+
+drop policy if exists "admins_read_self" on public.admins;
+create policy "admins_read_self" on public.admins
+  for select to authenticated using (user_id = auth.uid());
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+
+grant execute on function public.is_admin() to authenticated;
+
+-- 种子管理员：邮箱存在就自动登记，重复执行无副作用
+insert into public.admins (user_id)
+select id from auth.users where lower(email) = 'shurinkycn@gmail.com'
+on conflict (user_id) do nothing;
+
+-- ============================================================
+--  改昵称：一个事务里把该用户出现过的所有地方一起改掉
+--  （profiles / 灵感作者名 / 评论作者名 / 完成人），
+--  避免历史卡片残留旧昵称。
+-- ============================================================
+
+create or replace function public.set_nickname(p_nick text) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  v_uid  uuid := auth.uid();
+  v_nick text := btrim(coalesce(p_nick, ''));
+  v_old  text;
+begin
+  if v_uid is null then
+    raise exception '未登录';
+  end if;
+  if char_length(v_nick) < 1 or char_length(v_nick) > 24 then
+    raise exception '昵称长度需在 1-24 字之间';
+  end if;
+
+  select nickname into v_old from public.profiles where id = v_uid;
+
+  insert into public.profiles (id, nickname, updated_at)
+  values (v_uid, v_nick, now())
+  on conflict (id) do update
+    set nickname = excluded.nickname, updated_at = now();
+
+  update public.inspirations set author_name = v_nick where created_by = v_uid;
+
+  if v_old is not null and v_old <> '' and v_old <> v_nick then
+    update public.inspirations set completed_by = v_nick where completed_by = v_old;
+  end if;
+
+  update public.comments set author_name = v_nick where user_id = v_uid;
+
+  return v_nick;
+end $$;
+
+grant execute on function public.set_nickname(text) to authenticated;
+
+-- ============================================================
 --  行级权限
 --  页面用邮箱+密码登录，角色统一是 authenticated。
 -- ============================================================
@@ -118,7 +189,7 @@ create policy "inspirations_update" on public.inspirations
 
 drop policy if exists "inspirations_delete" on public.inspirations;
 create policy "inspirations_delete" on public.inspirations
-  for delete to authenticated using (created_by = auth.uid());
+  for delete to authenticated using (created_by = auth.uid() or public.is_admin());
 
 drop policy if exists "ratings_read" on public.ratings;
 create policy "ratings_read" on public.ratings
@@ -126,15 +197,17 @@ create policy "ratings_read" on public.ratings
 
 drop policy if exists "ratings_insert_self" on public.ratings;
 create policy "ratings_insert_self" on public.ratings
-  for insert to authenticated with check (user_id = auth.uid());
+  for insert to authenticated with check (user_id = auth.uid() or public.is_admin());
 
 drop policy if exists "ratings_update_self" on public.ratings;
 create policy "ratings_update_self" on public.ratings
-  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+  for update to authenticated
+  using (user_id = auth.uid() or public.is_admin())
+  with check (user_id = auth.uid() or public.is_admin());
 
 drop policy if exists "ratings_delete_self" on public.ratings;
 create policy "ratings_delete_self" on public.ratings
-  for delete to authenticated using (user_id = auth.uid());
+  for delete to authenticated using (user_id = auth.uid() or public.is_admin());
 
 drop policy if exists "comments_read" on public.comments;
 create policy "comments_read" on public.comments
@@ -144,18 +217,24 @@ drop policy if exists "comments_insert_self" on public.comments;
 create policy "comments_insert_self" on public.comments
   for insert to authenticated with check (user_id = auth.uid());
 
+-- 改昵称时要把自己历史评论的作者名一起改掉，需要 update 权限（仅限自己的）
+drop policy if exists "comments_update_self" on public.comments;
+create policy "comments_update_self" on public.comments
+  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
 drop policy if exists "comments_delete_self" on public.comments;
 create policy "comments_delete_self" on public.comments
-  for delete to authenticated using (user_id = auth.uid());
+  for delete to authenticated using (user_id = auth.uid() or public.is_admin());
 
 -- ============================================================
 --  更新守卫：非作者只能改完成状态，不能改标题/描述/链接/图片
+--  管理员不受此限。
 -- ============================================================
 
 create or replace function public.insp_guard_update() returns trigger
 language plpgsql as $$
 begin
-  if auth.uid() = old.created_by then
+  if auth.uid() = old.created_by or public.is_admin() then
     return new;
   end if;
 

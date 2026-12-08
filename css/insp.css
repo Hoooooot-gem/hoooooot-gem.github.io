@@ -71,26 +71,47 @@ body.insp [hidden] {
 
 /* ---------- 2. 登录 ---------- */
 
-body.insp #gate .wrap {
-    display: flex;
-    justify-content: center;
-    padding-block: clamp(48px, 12vh, 120px) clamp(48px, 8vh, 80px);
+/* 可视高度里居中，上下留白对称 */
+body.insp #gate {
+    display: grid;
+    align-items: center;
 }
 
-.gate-card {
-    width: 100%;
-    max-width: 400px;
-    padding: clamp(26px, 4vw, 34px);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+.gate-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 412px);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    max-width: 1040px;
+    padding-block: clamp(40px, 7vh, 72px);
 }
 
-.gate-title {
-    margin: 0 0 var(--s-5);
+.gate-h1 {
+    margin: 0 0 18px;
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
     font-weight: var(--font-weight-bold);
-    letter-spacing: -0.01em;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
     color: var(--c-ink);
+}
+
+.gate-lede {
+    margin: 0;
+    max-width: 26ch;
+    font-size: var(--fs-body);
+    line-height: 1.78;
+    color: var(--c-mute);
+}
+
+.gate-panel {
+    padding: clamp(26px, 3.4vw, 36px);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-card);
+    background: var(--c-white);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.03),
+        0 28px 56px -44px rgba(0, 0, 0, 0.55);
 }
 
 .gate-form {
@@ -152,6 +173,8 @@ body.insp #gate .wrap {
 
 #gateSubmit {
     margin-top: var(--s-1);
+    min-height: 48px;
+    font-size: var(--fs-body);
 }
 
 #gateSubmit[disabled] {
@@ -567,7 +590,8 @@ body.insp #gate .wrap {
 .sheet-scrim {
     position: fixed;
     inset: 0;
-    z-index: 200;
+    /* 顶栏是 sticky z-index 900，遮罩必须压在它上面，否则弹层会被顶栏切掉一截 */
+    z-index: 1000;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -796,7 +820,8 @@ body.insp #gate .wrap {
 .detail-media {
     position: relative;
     aspect-ratio: 16 / 9;
-    max-height: 320px;
+    /* 矮屏（横屏手机、分屏）上别让封面吃掉整个抽屉 */
+    max-height: min(320px, 42dvh);
     border-radius: var(--r-media);
     overflow: hidden;
     background: var(--c-surface);
@@ -938,6 +963,52 @@ body.insp #gate .wrap {
     font-size: var(--fs-caption);
     color: var(--c-mute);
     font-variant-numeric: tabular-nums;
+}
+
+/* 自己的那一票，单独标出来，避免和平均值混淆 */
+.rate-mine {
+    padding-left: var(--s-3);
+    border-left: 1px solid var(--c-line);
+    font-size: var(--fs-caption);
+    color: var(--c-ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 管理员：逐人改分 */
+.rate-people {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 var(--s-4);
+    padding: 8px 0 0;
+    border-top: 1px solid var(--c-line);
+}
+
+.rate-person {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 34px;
+}
+
+.rate-name {
+    flex: 0 0 auto;
+    min-width: 56px;
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fs-caption);
+    color: var(--c-ink-2);
+}
+
+.star-btn--sm svg {
+    width: 17px;
+    height: 17px;
+}
+
+.star-btn--sm {
+    padding: 1px;
 }
 
 .detail-comments {
@@ -1091,7 +1162,7 @@ body.insp #gate .wrap {
     position: fixed;
     left: 50%;
     bottom: 28px;
-    z-index: 300;
+    z-index: 1100;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1132,6 +1203,24 @@ body.insp #gate .wrap {
     .brand-page,
     .brand-sep {
         display: none;
+    }
+
+    .gate-wrap {
+        grid-template-columns: 1fr;
+        gap: clamp(24px, 5vw, 36px);
+    }
+
+    .gate-h1 {
+        font-size: clamp(2rem, 8vw, 2.75rem);
+    }
+
+    .gate-lede {
+        max-width: 34ch;
+    }
+
+    /* 单列后表单别拉满整屏，保持阅读宽度 */
+    .gate-panel {
+        max-width: 440px;
     }
 }
 

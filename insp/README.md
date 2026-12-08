@@ -2,6 +2,10 @@
 
 小组内部用的视频灵感共享板。纯静态页，数据与登录走 Supabase。
 
+> **改动过 schema 的版本，务必重跑一次 `supabase-setup.sql`**（幂等，5 秒）。
+> 昵称同步函数、`admins` 表和管理员策略只在最新脚本里，不跑就会出现
+> 「改名后旧卡片还是老名字」「管理员看不到编辑按钮」。
+
 - 页面：`https://hoooooot-gem.github.io/insp/`
 - 站内没有任何入口，不放进导航，靠地址直达
 - 已带 `noindex`，不会被搜索引擎收录
@@ -34,8 +38,27 @@ insp/
 
 - 所有表都开了 RLS，只有 `authenticated` 角色能读；
 - 灵感：任何人可新增；任何人都能勾「已完成」；**只有作者能改内容、能删**（触发器 `insp_guard_update` 守住这条）；
-- 评分一人一条一票，主键 `(inspiration_id, user_id)` 天然防重复；
+- 评分一人一条一票，主键 `(inspiration_id, user_id)` 天然防重复；页面显示的是**所有人打分的算术平均**，明细里能看到自己那一票；
 - 图片桶公开读，只能往自己 `uid/` 目录写。
+
+### 管理员
+
+`public.admins` 表里有一行 = 全局权限：改任何卡片的内容、删任何卡片和评论、改任何人的打分。
+判断走 `public.is_admin()`（security definer，不受 RLS 递归影响）。
+
+默认把 `shurinkycn@gmail.com` 写成种子管理员；换人只要改 SQL 里那行邮箱再跑一次：
+
+```sql
+insert into public.admins (user_id)
+select id from auth.users where lower(email) = 'shurinkycn@gmail.com'
+on conflict (user_id) do nothing;
+```
+
+### 改昵称
+
+`public.set_nickname(text)` 在一个事务里同时改：`profiles.nickname`、自己所有灵感的 `author_name`、
+自己所有评论的 `author_name`、以及自己勾过「已完成」的 `completed_by`。
+所以改名之后历史卡片不会残留旧昵称。
 
 ## 没填 config.js 时
 
