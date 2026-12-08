@@ -19,7 +19,9 @@
         MAX_IMAGES: 4
     }, window.APP_CONFIG || {});
 
-    var HAS_BACKEND = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+    /* ?demo=1 强制走本地演示，方便不碰线上数据地调样式 */
+    var FORCE_DEMO = /[?&]demo=1\b/.test(location.search);
+    var HAS_BACKEND = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY) && !FORCE_DEMO;
 
     /* ---------- 1. 小工具 ---------- */
 

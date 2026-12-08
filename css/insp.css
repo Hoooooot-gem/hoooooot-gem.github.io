@@ -1121,6 +1121,11 @@ body.insp #gate .wrap {
     to { opacity: 1; transform: none; }
 }
 
+/* 长标题、长链接不撑破弹层 */
+.sheet-head h2 {
+    overflow-wrap: anywhere;
+}
+
 /* ---------- 10. 响应式 ---------- */
 
 @media (max-width: 860px) {
@@ -1133,6 +1138,11 @@ body.insp #gate .wrap {
 @media (max-width: 640px) {
     .appbar-in--insp {
         height: 54px;
+    }
+
+    /* 本页没有分段导航，窄屏保留品牌名，顶栏不至于只剩一个图标 */
+    .appbar-in--insp .brand-name {
+        display: inline;
     }
 
     .insp-head {
@@ -1214,6 +1224,30 @@ body.insp #gate .wrap {
     .detail-media {
         aspect-ratio: auto;
         height: 180px;
+    }
+
+    /* 触摸目标：星级 34px、删除与链接各自补足可点高度 */
+    .star-btn {
+        padding: 5px;
+    }
+
+    .star-btn svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .detail-link {
+        min-height: 32px;
+    }
+
+    .comment-del,
+    .insp-quit {
+        min-height: 32px;
+        padding: 0 2px;
+    }
+
+    .insp-who {
+        height: 34px;
     }
 }
 
