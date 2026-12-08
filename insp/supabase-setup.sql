@@ -234,6 +234,12 @@ create policy "comments_delete_self" on public.comments
 create or replace function public.insp_guard_update() returns trigger
 language plpgsql as $$
 begin
+  /* SQL Editor / service_role 这类无 JWT 的上下文不做列级限制：
+     它们本来就绕过 RLS，这里再拦一次只会让迁移脚本跑不动。 */
+  if auth.uid() is null then
+    return new;
+  end if;
+
   if auth.uid() = old.created_by or public.is_admin() then
     return new;
   end if;
