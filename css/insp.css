@@ -1671,3 +1671,91 @@ body.insp .detail-link:hover {
     border-color: var(--glass-line-hover);
     color: var(--c-brand-deep);
 }
+
+/* ==================== 11. 筛选段：Liquid Glass Tabs ====================
+   对齐官方 GlassTabs：暗色轨道 + 静止胶囊，切换时镜头滑行、膨胀、落点闪光。 */
+
+body.insp .seg {
+    position: relative;
+    isolation: isolate;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.seg-lens {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    border-radius: 999px;
+    pointer-events: none;
+    background: #165BCA;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+        0 4px 14px -6px rgba(22, 91, 202, 0.9);
+    will-change: transform, width, height;
+    transition: background-color 120ms linear, box-shadow 160ms linear,
+        -webkit-backdrop-filter 160ms linear, backdrop-filter 160ms linear;
+}
+
+/* 指针镜面光：只在高光/玻璃态露出 */
+.seg-lens::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(60% 150% at var(--lg-mx, 50%) var(--lg-my, 0%),
+        rgba(255, 255, 255, 0.32), transparent 62%);
+    opacity: calc(var(--lg-strength, 0) * 0.9);
+}
+
+/* 行进中的镜头：透明玻璃、边缘折射、内部放大 */
+.seg-lens.is-glass {
+    background: rgba(145, 184, 255, 0.14);
+    -webkit-backdrop-filter: blur(7px) saturate(190%) brightness(1.18);
+    backdrop-filter: blur(7px) saturate(190%) brightness(1.18);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        0 12px 30px -14px rgba(0, 0, 0, 0.85);
+}
+
+/* 落点辉光：GLOW_BRIEF 的节奏，约 75ms 起、0.7s 内散尽 */
+.seg-lens.is-landed::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    box-shadow: 0 0 18px 2px rgba(145, 184, 255, 0.7);
+    animation: seg-land 760ms linear both;
+}
+
+@keyframes seg-land {
+    0% { opacity: 0; transform: scale(0.96); }
+    7% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); }
+}
+
+body.insp .seg [data-filter] {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+}
+
+body.insp .seg .text-btn.is-on,
+body.insp .seg .text-btn.is-on:hover {
+    background: transparent;
+    color: #FFFFFF;
+}
+
+/* 镜头边缘到哪儿，哪儿的字就是选中色：硬切，不过渡 */
+body.insp .seg [data-filter].is-under-lens {
+    color: #FFFFFF;
+}
+
+body.insp .seg[data-glass-traveling] [data-filter] {
+    transition: none;
+}
