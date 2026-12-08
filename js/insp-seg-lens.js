@@ -32,6 +32,9 @@
     var lens = document.createElement('span');
     lens.className = 'seg-lens';
     lens.setAttribute('aria-hidden', 'true');
+    var refract = document.createElement('i');
+    refract.className = 'seg-refract';
+    lens.appendChild(refract);
     seg.insertBefore(lens, seg.firstChild);
 
     seg.setAttribute('role', 'radiogroup');
@@ -93,6 +96,15 @@
     function place(b) {
         mx.x = b.x; my.x = b.y; mw.x = b.w; mh.x = b.h;
         mx.v = my.v = mw.v = mh.v = 0;
+    }
+
+    /* 折射贴图按静止尺寸烘焙一次；行进中尺寸变化由滤镜自动拉伸，
+       和官方「光学随镜头缩放」同一做法，避免每帧重烘焙 canvas。 */
+    function updateRefract() {
+        var api = window.LiquidGlass;
+        if (!target || !api || !api.filterFor) return;
+        var id = api.filterFor(target.w, target.h, Math.min(target.w, target.h) / 2);
+        if (id) refract.style.setProperty('--lg-refract', 'url(#' + id + ')');
     }
 
     function apply() {
@@ -181,6 +193,7 @@
 
     function settle() {
         place(target);
+        updateRefract();
         press.x = press.v = 0;
         bud.x = 1; bud.v = 0;
         apart = leaving = pressed = dragging = false;
@@ -315,6 +328,7 @@
         if (b.w < 2) return false;
         target = b;
         place(b);
+        updateRefract();
         apply();
         return true;
     }
@@ -334,7 +348,11 @@
         if (b.w < 2) return;
         target = b;
         place(b);
+        updateRefract();
         apply();
     });
+
+    /* 玻璃运行时若比本脚本晚就绪（加载顺序变化），补一次烘焙 */
+    window.addEventListener('load', updateRefract);
 
 })();

@@ -1682,6 +1682,17 @@ body.insp .seg {
     padding: 3px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
+    /* 标签文字不可选中：按住拖动的玻璃手势不能被文本选区打断 */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+body.insp .seg [data-filter] {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
 }
 
 .seg-lens {
@@ -1712,15 +1723,33 @@ body.insp .seg {
     opacity: calc(var(--lg-strength, 0) * 0.9);
 }
 
-/* 行进中的镜头：透明玻璃、边缘折射、内部放大 */
+/* 折射层：与站点 .lg-lens::before 同源的 feDisplacementMap，
+   把镜头背后的真实页面沿边缘弯折。只有玻璃态才显示。 */
+.seg-refract {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    -webkit-backdrop-filter: var(--lg-refract, none);
+    backdrop-filter: var(--lg-refract, none);
+    transition: opacity 120ms linear;
+}
+
+/* 行进中的镜头：透明玻璃、边缘折射、内部放大。
+   底色撤到几乎为零，否则 backdrop 采到实心底色就折射不出背后的页面。 */
 .seg-lens.is-glass {
-    background: rgba(145, 184, 255, 0.14);
-    -webkit-backdrop-filter: blur(7px) saturate(190%) brightness(1.18);
-    backdrop-filter: blur(7px) saturate(190%) brightness(1.18);
+    background: rgba(145, 184, 255, 0.06);
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.5),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 0 0 0.6px rgba(0, 0, 0, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.62),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+        inset 0 -3px 7px -5px rgba(145, 184, 255, 0.7),
         0 12px 30px -14px rgba(0, 0, 0, 0.85);
+}
+
+.seg-lens.is-glass .seg-refract {
+    opacity: 1;
 }
 
 /* 落点辉光：GLOW_BRIEF 的节奏，约 75ms 起、0.7s 内散尽 */

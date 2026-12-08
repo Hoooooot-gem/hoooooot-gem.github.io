@@ -659,7 +659,13 @@
 
         window.LiquidGlass = {
             refresh: scheduleScan,
-            config: CFG
+            config: CFG,
+            /* 供站点内其他玻璃组件（如筛选段的滑动镜头）复用同一套
+               折射贴图：按元素当前尺寸取 filter id，缓存命中不重复烘焙。 */
+            filterFor: function (w, h, radius) {
+                var f = getFilter(Math.round(w), Math.round(h), radius);
+                return f ? f.id : null;
+            }
         };
     }
 
