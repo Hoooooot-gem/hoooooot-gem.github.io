@@ -135,15 +135,7 @@ footer .saved.err .i{color:inherit}
 .btn.outline,.actions .btn,.chiprow .btn{border:1px solid var(--line);background:var(--card)}
 #langSel .btn{min-width:34px;font-weight:600}
 
-/* 2D / 3D 分段切换：朱红滑块，宽度由 --seg-w 控制 */
-.grp.seg{position:relative;padding:3px;--seg-w:86px;border-radius:13px}
-.seg .btn{position:relative;z-index:1;width:var(--seg-w);font-weight:600;transition:color .45s}
-.seg .btn:hover{background:transparent}
-.seg .pill{position:absolute;left:3px;top:3px;bottom:3px;width:var(--seg-w);border-radius:10px;
-  background:var(--accent);box-shadow:var(--glow);transition:transform .5s cubic-bezier(.65,0,.35,1)}
-.seg .btn[data-view="2d"],body.m3d .seg .btn[data-view="3d"]{color:var(--on-accent)}
-.seg .btn[data-view="3d"],body.m3d .seg .btn[data-view="2d"]{color:var(--muted)}
-body.m3d .seg .pill{transform:translateX(calc(var(--seg-w) + 2px))}
+/* 2D / 3D 分段切换：视觉与交互由 css/glass-tabs.css + js/glass-tabs.js 接管 */
 body.busy .seg{pointer-events:none}
 body.m3d .only2d,body:not(.m3d) .only3d{display:none!important}
 .only2d,.only3d{animation:fadeIn .45s ease both}
@@ -397,15 +389,9 @@ button.flink .i{width:14px;height:14px}
 main.is3d .badge{display:none}
 
 /* ======================= 属性面板：分页 / 清单 / 报价 / 批量操作 ======================= */
-.tabs{position:sticky;top:0;z-index:2;display:flex;gap:4px;padding:12px 12px 10px;background:var(--panel);box-shadow:var(--shadow-sm)}
-.tab{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;white-space:nowrap;font-size:12.5px;border:0;border-radius:11px;
-  background:var(--soft);color:var(--muted);font:inherit;font-weight:500;cursor:pointer;transition:background-color .15s,color .15s}
-.tab .i{width:15px;height:15px}
-.tab.on{background:var(--ink);color:var(--panel)}
-.tab .n{min-width:18px;padding:0 6px;border-radius:var(--r-pill);background:var(--line);font:600 10.5px/16px var(--mono);color:inherit}
-.tab.on .n{background:rgba(127,127,127,.3)}
+/* 分页条：视觉与交互由 css/glass-tabs.css + js/glass-tabs.js 接管（.gt--fill） */
+.tab .n{min-width:18px;padding:0 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.14);font:600 10.5px/16px var(--mono);color:inherit}
 .tab .n.warn{background:var(--danger);color:#fff}
-@media (hover:hover){.tab:not(.on):hover{color:var(--ink);background:var(--hover)}}
 .alert{display:flex;gap:9px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--warn-bg);color:var(--danger);
   font-size:12px;font-weight:600;box-shadow:inset 3px 0 0 var(--danger)}
 .alert .i{margin-top:1px}
@@ -532,7 +518,6 @@ footer kbd{background:var(--card);border-color:var(--line);color:var(--muted);fo
   header{gap:8px}
   .grp{padding:3px;border-radius:13px}
   .btn{padding:8px 12px;min-height:40px;border-radius:var(--r-md)}
-  .grp.seg{--seg-w:94px}
   .menu summary{padding:10px 14px}
   .menu-pop .btn{padding:11px 14px}
   .item{padding:12px 6px 10px}
@@ -563,7 +548,6 @@ footer kbd{background:var(--card);border-color:var(--line);color:var(--muted);fo
   .brand .logo{width:30px;height:30px;border-radius:10px}
   .brand b{font-size:14px}
   .grp{padding:2px}
-  .grp.seg{padding:3px;--seg-w:76px}
   #panel{min-width:284px}
 }
 /* 顶栏按宽度逐级收紧，保证常见笔记本 / 桌面宽度下单行显示：副标题 → 工具文字 → 面板开关文字 */
@@ -632,6 +616,7 @@ aside.lib,aside.right,main{container-type:inline-size}
 @container (max-width:520px){.lib-grid{grid-template-columns:1fr}.form{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
 @container (max-width:760px){.keys{columns:1}}
 </style>
+<link rel="stylesheet" href="/css/glass-tabs.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -699,9 +684,8 @@ aside.lib,aside.right,main{container-type:inline-size}
     </div>
     <button class="btn outline" id="planBtn" title="户型库：浏览并切换户型" data-en-title="Floor plan gallery"><svg class="i"><use href="#i-grid"/></svg><span data-en="Plans">户型库</span><span class="cnt" id="planCnt"></span></button>
     <div class="brand"><span class="logo" aria-hidden="true"><svg class="i"><use href="#i-home"/></svg></span><div><b data-en="3BR 2LR 2BA · Interior Design">三室两厅两卫 · 装修设计</b><span id="subtitle">原始户型 1:60 · 尺寸单位 mm</span></div></div>
-    <div class="grp seg" id="viewSeg" title="切换 2D / 3D (T)" data-en-title="Switch 2D / 3D (T)">
-      <span class="pill"></span>
-      <button class="btn" data-view="2d" data-en="2D Plan">2D 平面</button>
+    <div class="grp seg" id="viewSeg" title="切换 2D / 3D (T)" data-en-title="Switch 2D / 3D (T)" data-glass-tabs data-gt-controlled>
+      <button class="btn on" data-view="2d" data-en="2D Plan">2D 平面</button>
       <button class="btn" data-view="3d" data-en="3D Scene">3D 场景</button>
     </div>
     <div class="grp only2d" id="tools">
@@ -2643,8 +2627,26 @@ function renderPanel(){
   if (ui.sel?.kind === 'note'){ const n = getNote(ui.sel.id); if (n){ p.innerHTML = notePanel(n); return; } }
   const lost = state.furniture.filter(isOutside).length, clashN = collisions().length;
   const tab = (k, icon, zh, en, n, warn) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-tab="${k}">${ico(icon)}${tr(zh, en)}${n != null ? `<span class="n ${warn ? 'warn' : ''}">${n}</span>` : ''}</button>`;
-  p.innerHTML = `<div class="tabs" role="tablist">${tab('overview', 'chart', '概览', 'Overview')}${tab('list', 'list', '清单', 'Items', state.furniture.length, lost || clashN)}${tab('quote', 'coin', '报价', 'Quote')}</div>`
-    + (ui.tab === 'list' ? listPanel() : ui.tab === 'quote' ? quotePanel() : overviewPanel());
+  const body = ui.tab === 'list' ? listPanel() : ui.tab === 'quote' ? quotePanel() : overviewPanel();
+  const prev = p.querySelector(':scope > .tabs[data-gt-ready]');
+  if (prev) {
+    /* 保留同一条玻璃轨道：切页时 GlassTabs 的镜头继续滑行，只换下面的面板内容 */
+    Array.from(p.children).forEach(ch => { if (ch !== prev) ch.remove(); });
+    prev.querySelectorAll('[data-tab]').forEach(b => {
+      const k = b.dataset.tab, on = ui.tab === k;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      const t = b.querySelector('.gt-t');
+      if (t) t.textContent = tr({ overview: '概览', list: '清单', quote: '报价' }[k], { overview: 'Overview', list: 'Items', quote: 'Quote' }[k]);
+      if (k === 'list') { const n = b.querySelector('.n'); if (n) { n.textContent = state.furniture.length; n.classList.toggle('warn', !!(lost || clashN)); } }
+    });
+    p.insertAdjacentHTML('beforeend', body);
+    if (window.GlassTabs) GlassTabs.refresh(prev);
+  } else {
+    p.innerHTML = `<div class="tabs" role="tablist" data-glass-tabs data-gt-fill>${tab('overview', 'chart', '概览', 'Overview')}${tab('list', 'list', '清单', 'Items', state.furniture.length, lost || clashN)}${tab('quote', 'coin', '报价', 'Quote')}</div>` + body;
+    if (window.GlassTabs) GlassTabs.enhance(p.querySelector(':scope > .tabs'));
+  }
   if (ui.tab === 'overview') bindOverview();
 }
 
@@ -4122,10 +4124,21 @@ async function setView(m){
     console.error(e);
     viewMode = '2d'; document.body.classList.remove('m3d');
     toast(tr('3D 引擎加载失败', 'Failed to load the 3D engine'));
-  } finally { switching = false; document.body.classList.remove('busy'); }
+  } finally { switching = false; document.body.classList.remove('busy'); syncViewSeg(); }
+}
+/* 2D / 3D 分段控件的选中态由 viewMode 驱动（GlassTabs 受控模式：点击后等状态真正切换再滑镜头） */
+function syncViewSeg(){
+  document.querySelectorAll('#viewSeg [data-view]').forEach(b => {
+    const on = b.dataset.view === viewMode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+  if (window.GlassTabs) GlassTabs.refresh(document.getElementById('viewSeg'));
 }
 document.querySelectorAll('.menu-pop .btn').forEach(b => b.addEventListener('click', () => b.closest('details').open = false));
 document.querySelectorAll('#viewSeg .btn').forEach(b => b.onclick = () => setView(b.dataset.view));
+syncViewSeg();
 ['pointerenter', 'pointerdown', 'focusin'].forEach(t => $('#viewSeg').addEventListener(t, () => window.View3D?.load().catch(() => {}), {once:true}));
 
 document.querySelectorAll('#tools .btn').forEach(b => b.onclick = () => setTool(b.dataset.tool));
@@ -5559,5 +5572,6 @@ function retheme(){
 return {enter, exit, relang, sync:() => sync(), shot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk', replan, retheme};
 }
 </script>
+<script src="/js/glass-tabs.js"></script>
 </body>
 </html>

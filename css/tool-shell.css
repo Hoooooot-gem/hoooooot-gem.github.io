@@ -142,42 +142,9 @@ body.tool textarea:focus-visible {
     text-overflow: ellipsis;
 }
 
-/* 中部分段控件 */
-.tabs {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border-radius: var(--r-pill);
-    background: var(--c-surface);
-    border: 1px solid var(--c-line);
-}
-
-.tab {
-    display: inline-flex;
-    align-items: center;
-    height: 32px;
-    padding: 0 16px;
-    border-radius: var(--r-pill);
-    font-size: var(--fs-caption);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: 0.01em;
-    color: var(--c-mute);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.tab:hover {
-    color: var(--c-ink);
-    background: rgba(0, 0, 0, 0.04);
-}
-
-/* 当前工具：品牌蓝实心，作为位置提示 */
-.tab.is-active,
-.tab.is-active:hover {
-    background: var(--c-brand);
-    color: var(--c-white);
+/* 中部分段控件（导航 tab）：视觉与交互由 css/glass-tabs.css + js/glass-tabs.js 接管 */
+.tabs[data-glass-tabs] {
+    justify-self: center;
 }
 
 .home-link {
@@ -444,9 +411,6 @@ body.tool textarea:focus-visible {
         display: none;
     }
 
-    .tab {
-        padding: 0 13px;
-    }
 }
 
 @media (max-width: 620px) {
@@ -460,17 +424,6 @@ body.tool textarea:focus-visible {
 
     .brand-name {
         display: none;
-    }
-
-    .tabs {
-        justify-self: center;
-        padding: 2px;
-    }
-
-    .tab {
-        height: 28px;
-        padding: 0 11px;
-        font-size: 0.75rem;
     }
 
     .home-link span {
@@ -497,17 +450,9 @@ body.tool textarea:focus-visible {
     }
 }
 
-@media (max-width: 400px) {
-    .tab {
-        padding: 0 9px;
-        font-size: 0.6875rem;
-    }
-}
-
 /* ---------- 8. 动效偏好 ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-    .tab,
     .home-link svg,
     .btn-primary,
     .btn-ghost,

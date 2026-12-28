@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/css/tool-shell.css">
     <link rel="stylesheet" href="/css/insp.css">
     <link rel="stylesheet" href="/css/liquid-glass.css">
+    <link rel="stylesheet" href="/css/glass-tabs.css">
 
     <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png">
@@ -82,7 +83,7 @@
             </div>
 
             <div class="insp-bar">
-                <div class="seg" id="filters" role="group" aria-label="筛选">
+                <div class="seg" id="filters" role="group" aria-label="筛选" data-glass-tabs>
                     <button class="text-btn is-on" type="button" data-filter="all">全部</button>
                     <button class="text-btn" type="button" data-filter="todo">未完成</button>
                     <button class="text-btn" type="button" data-filter="done">已完成</button>
@@ -131,7 +132,7 @@
     <script src="vendor/supabase.js"></script>
     <script src="config.js"></script>
     <script src="app.js"></script>
-    <script src="/js/insp-seg-lens.js" defer></script>
+    <script src="/js/glass-tabs.js" defer></script>
     <script src="/js/liquid-glass.js"></script>
 </body>
 </html>

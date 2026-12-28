@@ -1,0 +1,543 @@
+/* ============================================================
+   css/glass-tabs.css — Liquid Glass GlassTabs
+   ------------------------------------------------------------
+   按 bilalgursen/liquid-glass 的 glass-tabs.tsx 逐项复刻：
+     · 轨道：hybrid 毛玻璃胶囊（浅色白 70% / 深色 neutral-800 70%
+       + backdrop blur），边缘折射、随指针方向偏转的环形高光、
+       外沿发丝线、极轻投影；p-1 (4px) / gap-1 (4px) / rounded-full
+     · 静止高光：bg-black/[0.075]（深色 bg-black/[0.34]），圆角同轨道
+     · 尺寸：sm h-7 px-3 text-xs / md h-8 px-3.5 text-[13px] /
+       lg h-10 px-4 text-sm，font-semibold，标签不换行、不可选中
+     · 镜头：选中切换时由 js/glass-tabs.js 驱动滑行（宽 +12%、
+       高 +35%），透明玻璃折射标签、落点闪光，随后化回高光胶囊
+   只负责视觉；状态、弹簧、拖拽、键盘全部在 js/glass-tabs.js。
+   ============================================================ */
+
+@property --gt-light {
+    syntax: '<angle>';
+    inherits: true;
+    initial-value: 0deg;
+}
+
+/* ---------- 1. 设计变量（浅色 / 深色） ---------- */
+
+.gt[data-gt-ready] {
+    /* 尺寸（默认 md，对齐官方 sizes.md） */
+    --gt-h: 32px;
+    --gt-px: 14px;
+    --gt-fs: 13px;
+    --gt-gap: 6px;
+    --gt-icon: 16px;
+
+    /* 轨道与高光 */
+    --gt-pad: 4px;
+    --gt-track-gap: 4px;
+    --gt-track-bg: rgba(255, 255, 255, 0.7);
+    --gt-hl-a: 0.075;
+    --gt-text: #171717;
+    --gt-focus: #165BCA;
+
+    /* 毛玻璃面：blur 12px + 轻微提亮、压对比（faceGlass 的 lift/gain/curve） */
+    --gt-blur: blur(12px) saturate(1.2) brightness(1.04) contrast(0.94);
+    --gt-face-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.14) 100%);
+    --gt-rim-hi: rgba(255, 255, 255, 0.96);
+    --gt-rim-mid: rgba(255, 255, 255, 0.4);
+    --gt-rim-base: rgba(255, 255, 255, 0.18);
+    --gt-rim-shadow:
+        inset 0 0 0 0.6px rgba(255, 255, 255, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -4px 8px -6px rgba(255, 255, 255, 0.7),
+        0 0 0 0.5px rgba(0, 0, 0, 0.085),
+        0 1px 1px rgba(0, 0, 0, 0.035),
+        0 3px 8px -4px rgba(0, 0, 0, 0.09);
+
+    /* 镜头（clear glass） */
+    --gt-lens-rim: conic-gradient(from 0deg at 50% 50%,
+            rgba(255, 255, 255, 0.96) 0deg,
+            rgba(255, 255, 255, 0.44) 40deg,
+            rgba(0, 0, 0, 0.07) 74deg,
+            rgba(0, 0, 0, 0.125) 118deg,
+            rgba(0, 0, 0, 0.17) 160deg,
+            rgba(0, 0, 0, 0.19) 200deg,
+            rgba(0, 0, 0, 0.13) 242deg,
+            rgba(0, 0, 0, 0.07) 286deg,
+            rgba(255, 255, 255, 0.36) 318deg,
+            rgba(255, 255, 255, 0.96) 360deg);
+    --gt-lens-bevel:
+        inset 0 0 0 0.6px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.05),
+        inset 0 -3px 7px -5px rgba(255, 255, 255, 0.95),
+        inset 0 5px 8px -9px rgba(255, 255, 255, 0.55);
+    --gt-lens-drop: 0 8px 18px -10px rgba(0, 0, 0, 0.28), 0 2px 5px -2px rgba(0, 0, 0, 0.12);
+    --gt-lens-sheen: rgba(255, 255, 255, 0.92);
+    --gt-glow: rgba(255, 255, 255, 0.9);
+}
+
+.gt[data-gt-ready][data-gt-tone="dark"] {
+    --gt-track-bg: rgba(38, 38, 38, 0.7);
+    --gt-hl-a: 0.34;
+    --gt-text: #ffffff;
+    --gt-focus: #91B8FF;
+
+    --gt-blur: blur(12px) saturate(1.3) brightness(0.92);
+    --gt-face-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.035) 100%);
+    --gt-rim-hi: rgba(255, 255, 255, 0.9);
+    --gt-rim-mid: rgba(255, 255, 255, 0.28);
+    --gt-rim-base: rgba(255, 255, 255, 0.07);
+    --gt-rim-shadow:
+        inset 0 0 0 0.6px rgba(255, 255, 255, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -4px 8px -6px rgba(255, 255, 255, 0.14),
+        0 1px 2px rgba(0, 0, 0, 0.42),
+        0 4px 10px -4px rgba(0, 0, 0, 0.45);
+
+    --gt-lens-rim: conic-gradient(from 0deg at 50% 50%,
+            rgba(255, 255, 255, 0.92) 0deg,
+            rgba(255, 255, 255, 0.32) 42deg,
+            rgba(255, 255, 255, 0.08) 82deg,
+            rgba(0, 0, 0, 0.16) 140deg,
+            rgba(0, 0, 0, 0.22) 200deg,
+            rgba(255, 255, 255, 0.06) 256deg,
+            rgba(255, 255, 255, 0.3) 318deg,
+            rgba(255, 255, 255, 0.92) 360deg);
+    --gt-lens-bevel:
+        inset 0 0 0 0.6px rgba(255, 255, 255, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.3),
+        inset 0 -3px 7px -5px rgba(255, 255, 255, 0.35),
+        inset 0 5px 8px -9px rgba(255, 255, 255, 0.22);
+    --gt-lens-drop: 0 10px 22px -10px rgba(0, 0, 0, 0.7), 0 2px 6px -2px rgba(0, 0, 0, 0.45);
+    --gt-lens-sheen: rgba(255, 255, 255, 0.55);
+    --gt-glow: rgba(255, 255, 255, 0.5);
+}
+
+.gt[data-gt-ready][data-gt-size="sm"] {
+    --gt-h: 28px;
+    --gt-px: 12px;
+    --gt-fs: 12px;
+    --gt-gap: 6px;
+    --gt-icon: 14px;
+}
+
+.gt[data-gt-ready][data-gt-size="lg"] {
+    --gt-h: 40px;
+    --gt-px: 16px;
+    --gt-fs: 14px;
+    --gt-gap: 8px;
+    --gt-icon: 16px;
+}
+
+/* ---------- 2. 轨道（host） ---------- */
+
+.gt[data-gt-ready] {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gt-track-gap);
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: var(--gt-pad);
+    box-sizing: border-box;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: var(--gt-track-bg) !important;
+    box-shadow: none !important;
+    color: var(--gt-text);
+    font-family: var(--font-ui, 'Inter', 'MiSans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif);
+    font-size: var(--gt-fs);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0;
+    text-align: left;
+    text-transform: none;
+    vertical-align: middle;
+    overflow: visible;
+    opacity: 1 !important;
+    transform: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: --gt-light 0.22s ease-out;
+}
+
+/* 轨道玻璃层：毛玻璃面 / 边缘折射 / 环形高光与倒角 */
+.gt[data-gt-ready] > .gt-face,
+.gt[data-gt-ready] > .gt-refract,
+.gt[data-gt-ready] > .gt-rim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.gt[data-gt-ready] > .gt-face {
+    -webkit-backdrop-filter: var(--gt-blur);
+    backdrop-filter: var(--gt-blur);
+    background: var(--gt-face-tint);
+}
+
+.gt[data-gt-ready] > .gt-refract {
+    -webkit-backdrop-filter: var(--gt-refract, none);
+    backdrop-filter: var(--gt-refract, none);
+}
+
+.gt[data-gt-ready] > .gt-rim {
+    box-shadow: var(--gt-rim-shadow);
+}
+
+.gt[data-gt-ready] > .gt-rim::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    padding: 1.1px;
+    border-radius: inherit;
+    background:
+        conic-gradient(from calc(var(--gt-light, 0deg) - 72deg) at 50% 50%,
+            rgba(255, 255, 255, 0) 0deg,
+            var(--gt-rim-mid) 34deg,
+            var(--gt-rim-hi) 72deg,
+            var(--gt-rim-mid) 110deg,
+            rgba(255, 255, 255, 0) 144deg,
+            rgba(255, 255, 255, 0) 360deg),
+        conic-gradient(from 0deg at 50% 50%, var(--gt-rim-base) 0deg, rgba(255, 255, 255, 0) 70deg, rgba(255, 255, 255, 0) 290deg, var(--gt-rim-base) 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+.gt[data-gt-ready] > .gt-rim::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0) 78%, rgba(255, 255, 255, 0.08) 100%);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.gt[data-gt-ready][data-gt-tone="dark"] > .gt-rim::after {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0) 82%, rgba(255, 255, 255, 0.03) 100%);
+}
+
+/* ---------- 3. 选项（tab） ---------- */
+
+.gt[data-gt-ready] > .gt-opt {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gt-gap);
+    flex: 0 0 auto;
+    min-width: 0;
+    width: auto;
+    height: var(--gt-h);
+    margin: 0;
+    padding: 0 var(--gt-px);
+    box-sizing: border-box;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: var(--gt-text) !important;
+    font-family: inherit !important;
+    font-size: var(--gt-fs) !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    text-decoration: none !important;
+    text-indent: 0 !important;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    outline: none;
+    opacity: 1 !important;
+    transform: none !important;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+/* 去掉旧样式留下的下划线 / 滑块伪元素 */
+.gt[data-gt-ready] > .gt-opt::before,
+.gt[data-gt-ready] > .gt-opt::after {
+    content: none !important;
+    display: none !important;
+}
+
+.gt[data-gt-ready] > .gt-opt:focus-visible {
+    outline: 2px solid var(--gt-focus) !important;
+    outline-offset: 2px !important;
+}
+
+.gt[data-gt-ready] > .gt-opt[disabled],
+.gt[data-gt-ready] > .gt-opt[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5 !important;
+}
+
+.gt[data-gt-ready] > .gt-opt > .gt-in {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gt-gap);
+    min-width: 0;
+    pointer-events: none;
+}
+
+.gt[data-gt-ready] > .gt-opt > .gt-in svg {
+    display: block;
+    flex: 0 0 auto;
+    width: var(--gt-icon) !important;
+    height: var(--gt-icon) !important;
+    pointer-events: none;
+}
+
+.gt[data-gt-ready] > .gt-opt > .gt-in .gt-t {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+/* 静止高光胶囊：bg-black/[0.075] · dark:bg-black/[0.34] */
+.gt[data-gt-ready] > .gt-opt > .gt-hl {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    border-radius: inherit;
+    background: rgba(0, 0, 0, var(--gt-hl-a));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease-out;
+}
+
+.gt[data-gt-ready] > .gt-opt[data-gt-active] > .gt-hl {
+    opacity: 1;
+}
+
+/* 镜头接管时隐藏静止高光（与官方 [[data-glass-moving]_&]:opacity-0 一致） */
+.gt[data-gt-ready][data-gt-moving] > .gt-opt > .gt-hl {
+    opacity: 0;
+    transition: none;
+}
+
+/* 按住别处：静止高光 140ms 淡出，玻璃从按压处长出 */
+.gt[data-gt-ready][data-gt-apart] > .gt-opt > .gt-hl {
+    opacity: 0;
+}
+
+/* ---------- 4. 镜头（折射层 + 玻璃体） ---------- */
+
+.gt[data-gt-ready] > .gt-lens-refract {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    display: block;
+    width: 0;
+    height: 0;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    -webkit-backdrop-filter: var(--gt-lens-refract, none);
+    backdrop-filter: var(--gt-lens-refract, none);
+    will-change: transform, width, height, opacity;
+}
+
+.gt[data-gt-ready] > .gt-lens {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    display: block;
+    width: 0;
+    height: 0;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(0, 0, 0, 0);
+    will-change: transform, width, height, opacity;
+}
+
+.gt[data-gt-ready] > .gt-lens > .gt-lens-glass {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--gt-strength, 0);
+    box-shadow: var(--gt-lens-bevel), var(--gt-lens-drop);
+}
+
+/* 环形高光 + 边缘折射的倒角 */
+.gt[data-gt-ready] > .gt-lens > .gt-lens-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    padding: 1.1px;
+    border-radius: inherit;
+    background: var(--gt-lens-rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+/* 指针镜面：只画在边缘 8px 环带里 */
+.gt[data-gt-ready] > .gt-lens > .gt-lens-glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    padding: 8px;
+    border-radius: inherit;
+    background: radial-gradient(44% 150% at var(--gt-mx, 50%) var(--gt-my, 0%),
+            var(--gt-lens-sheen) 0%,
+            rgba(255, 255, 255, 0.35) 38%,
+            rgba(255, 255, 255, 0) 72%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+/* 落点闪光：GLOW_BRIEF —— 50ms 保持后迅速衰减扩散 */
+.gt[data-gt-ready] > .gt-lens::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow:
+        0 0 22px 3px var(--gt-glow),
+        inset 0 0 16px rgba(255, 255, 255, 0.55);
+}
+
+.gt[data-gt-ready] > .gt-lens.is-landed::after {
+    animation: gt-land 480ms cubic-bezier(0.22, 0.7, 0.3, 1) both;
+}
+
+@keyframes gt-land {
+    0% {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    10% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    32% {
+        opacity: 0.55;
+        transform: scale(1.008);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.03);
+    }
+}
+
+/* ---------- 5. 变体：撑满一行（Furnish 属性面板的分页条） ---------- */
+
+.gt[data-gt-ready].gt--fill {
+    position: sticky;
+    top: 8px;
+    z-index: 3;
+    display: flex;
+    width: calc(100% - 24px);
+    margin: 12px 12px 4px;
+}
+
+.gt[data-gt-ready].gt--fill > .gt-opt {
+    flex: 1 1 0;
+    padding-inline: 8px;
+}
+
+/* ---------- 6. 响应式：窄屏顶栏（对齐旧工具页 28px / 12px 的收缩） ---------- */
+
+@media (max-width: 620px) {
+    .appbar .gt[data-gt-ready] {
+        --gt-h: 28px;
+        --gt-px: 11px;
+        --gt-fs: 12px;
+        --gt-gap: 5px;
+        --gt-icon: 14px;
+    }
+}
+
+@media (max-width: 400px) {
+    .appbar .gt[data-gt-ready] {
+        --gt-px: 9px;
+        --gt-fs: 11px;
+    }
+}
+
+/* ---------- 7. 降级与动效偏好 ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .gt[data-gt-ready] {
+        --gt-track-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    .gt[data-gt-ready][data-gt-tone="dark"] {
+        --gt-track-bg: rgba(38, 38, 38, 0.94);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gt[data-gt-ready] {
+        transition: none;
+    }
+
+    .gt[data-gt-ready] > .gt-lens,
+    .gt[data-gt-ready] > .gt-lens-refract {
+        display: none;
+    }
+
+    .gt[data-gt-ready] > .gt-opt > .gt-hl {
+        transition: none;
+    }
+}
+
+@media print {
+    .gt[data-gt-ready] > .gt-face,
+    .gt[data-gt-ready] > .gt-refract,
+    .gt[data-gt-ready] > .gt-rim,
+    .gt[data-gt-ready] > .gt-lens,
+    .gt[data-gt-ready] > .gt-lens-refract {
+        display: none !important;
+    }
+
+    .gt[data-gt-ready] {
+        border: 1px solid #999 !important;
+    }
+}
