@@ -1,19 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>Hoooooot Photo</title>
+  <meta name="author" content="Hoooooot">
+  <meta name="description" content="Picface — Hoooooot 出品的开源图像编辑器">
+  <title>Picface</title>
   
 <script type="module">
-import init, * as bindings from './photocraft-web-boot-3a9067d1c4feeec5.js';
+import init, * as bindings from './photocraft-web-boot-818787cc0310e2fd.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: './photocraft-web-boot-dfbd17a0dce6bc19_bg.wasm' });
+    wasm = await init({ module_or_path: './photocraft-web-boot-3cd743e33ac53aae_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -47,20 +49,20 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
   <noscript>
     <style>#photocraft_loading > p { display: none; }</style>
   </noscript>
-<link rel="modulepreload" href="./photocraft-web-boot-3a9067d1c4feeec5.js" crossorigin="anonymous" integrity="sha384-nmq5PQ7d+nmK9FJlSWatd1Slr/wrD9gvLHnU7jaBVdk+42Iq1ODVu/UEgswPTsOF"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"><link rel="preload" href="./photocraft-web-boot-dfbd17a0dce6bc19_bg.wasm" crossorigin="anonymous" integrity="sha384-tpuqtbAmnFpkuEisbaC1+Iu+p1t2oaoC0YbNPh1LOmU9GTcyC9oxbO+2Jio8pKjY" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="./photocraft-web-boot-818787cc0310e2fd.js" crossorigin="anonymous" integrity="sha384-EX6JZYs4vjgajxmEf7UzMdMiJwQ5YjSh3RZKSe0RZfVZKH8b8/kosWggHvhTn6xz"><link rel="modulepreload" href="./snippets/eframe-d31a8450ea12dfc1/inline0.js" crossorigin="anonymous" integrity="sha384-uPZQ72BwgZ4v7Km6+UIFbkDDlt7ShGEsAVEHVN/+wZSGFhItJZB83iKMFQXauTSs"><link rel="preload" href="./photocraft-web-boot-3cd743e33ac53aae_bg.wasm" crossorigin="anonymous" integrity="sha384-RjgNVzR96xScMjRR+NmbXA7rmFJyXkTqoTMma7BwKRH5L+BH4jX+YyBy9M4HkP0I" as="fetch" type="application/wasm"></head>
 <body>
   <canvas id="photocraft_canvas"></canvas>
   <div id="photocraft_loading">
     <noscript>
-      <p>Hoooooot Photo needs JavaScript to run. Allow JavaScript for this site, then <a href="">Reload</a> to start.</p>
+      <p>Picface needs JavaScript to run. Allow JavaScript for this site, then <a href="">Reload</a> to start.</p>
     </noscript>
-    <p>Loading Hoooooot Photo&hellip;</p>
-    <p id="photocraft_stalled">This is taking longer than usual. If Hoooooot Photo doesn't start, its files may have failed to
+    <p>Loading Picface&hellip;</p>
+    <p id="photocraft_stalled">This is taking longer than usual. If Picface doesn't start, its files may have failed to
       download or come from a different version of this page. <a href="">Reload</a> to try again; the browser
       console lists what failed.</p>
   </div>
   <div id="photocraft_stopped" hidden role="alert">
-    <p><strong>Hoooooot Photo stopped.</strong></p>
+    <p><strong>Picface stopped.</strong></p>
     <p>Changes since the last save in this tab can't be recovered. <a href="">Reload</a> to start again.</p>
     <p id="photocraft_stopped_detail"></p>
   </div>
