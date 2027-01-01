@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>夜航电台 · 直播间</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Crect x='26' y='26' width='12' height='12' fill='%23ff8a1f'/%3E%3Cpath d='M20 20a17 17 0 0 0 0 24M44 20a17 17 0 0 1 0 24' fill='none' stroke='%23ff8a1f' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="app" class="app">
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-freq" id="brandFreq">FM 98.7</div>
+        <div class="brand-text">
+          <div class="brand-station" id="brandStation">夜航电台</div>
+          <div class="brand-show" id="brandShow">呼号 YE-987 · 主播 阿夜 · 《午夜航班》</div>
+        </div>
+      </div>
+      <div class="onair" id="onair" title="直播间正在向听众播出">
+        <span class="onair-dot"></span>
+        <span class="onair-text">直播中</span>
+        <span class="onair-time" id="onairTime">00:00:00</span>
+      </div>
+      <span class="sound-hint" id="soundHint">点击任意处开启声音</span>
+    </div>
+
+    <div class="clockbox" id="clockBox">
+      <div class="clock" id="clock">00:00:00</div>
+      <div class="clock-sub">
+        <span id="clockDate">----</span>
+        <span class="sep">/</span>
+        <span id="seqLabel">整点序列</span> <b id="seqCountdown">00:00</b>
+      </div>
+      <span class="virt-badge hidden" id="virtBadge">虚拟时间</span>
+    </div>
+
+    <div class="topbar-right">
+      <button class="ghost-btn" id="timeBtn">虚拟时间</button>
+      <button class="ghost-btn" id="settingsBtn">设置</button>
+    </div>
+  </header>
+
+  <div class="lock-banner hidden" id="lockBanner">
+    <i class="lock-sq"></i>
+    <span id="lockText">整点序列进行中 · 所有点播已锁定</span>
+  </div>
+
+  <main class="main">
+
+    <!-- 左：调音台 -->
+    <section class="panel mixer">
+      <div class="panel-head">
+        <span class="panel-title">调音台</span>
+        <span class="panel-note">双击推子帽归零（0 dB）· 空格说话</span>
+      </div>
+
+      <div class="mix-sec cats">
+        <div class="mix-sec-head">
+          <span class="mix-sec-title">类型推子</span>
+          <span class="mix-sec-note">主控 · 音乐 / 台呼 / 飞镖 / 广告 / 报时</span>
+        </div>
+        <div class="cat-faders" id="catFaders"></div>
+      </div>
+
+      <div class="mix-sec chans">
+        <div class="mix-sec-head">
+          <span class="mix-sec-title">通道推子</span>
+          <span class="gain-ctl">
+            <span class="gain-ctl-label">话筒增益</span>
+            <span class="gain-ctl-fader" id="gainFaderSlot"></span>
+            <b class="gain-ctl-val" id="gainVal">+12.0 dB</b>
+          </span>
+        </div>
+        <div class="channels" id="channels"></div>
+      </div>
+
+      <div class="meters">
+        <div class="meter-block">
+          <div class="meter-title">主输出电平 <span class="meter-unit">dBFS</span><span class="clip-lamp" id="clipLamp">过载</span></div>
+          <canvas id="masterMeter"></canvas>
+        </div>
+        <div class="meter-block">
+          <div class="meter-title">话筒输入电平 <span class="meter-unit">dBFS</span></div>
+          <canvas id="micMeter"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 中：播出系统 -->
+    <section class="panel transport">
+      <div class="panel-head">
+        <span class="panel-title">播出系统</span>
+        <span class="panel-note">点播叠加不打断 · 队列顺序播放</span>
+      </div>
+
+      <div class="now" id="nowCard">
+        <div class="now-idle" id="nowIdle">
+          <div class="now-idle-title">空闲</div>
+          <div class="now-idle-hint">点热键或音乐库立即叠加播出，可同时多路播放</div>
+        </div>
+        <div class="now-live hidden" id="nowLive">
+          <div class="now-top">
+            <span class="now-flag" id="nowFlag">正在播出</span>
+            <span class="chip" id="nowChip">音乐</span>
+            <span class="now-multi hidden" id="nowMulti">同时 2 路</span>
+            <span class="now-source" id="nowSource">播出电脑</span>
+          </div>
+          <div class="now-title" id="nowTitle">—</div>
+          <div class="now-bar" id="nowBar" title="拖动进度条可跳转">
+            <div class="now-bar-fill" id="nowFill"></div>
+          </div>
+          <div class="now-times">
+            <span id="nowElapsed">0:00</span>
+            <span id="nowRemain">剩余 0:00</span>
+            <span id="nowTotal">共 0:00</span>
+            <button class="cut-btn" id="cutBtn" title="切掉当前正在播放的（快捷键 X）">切歌</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="queue-head">
+        <span class="queue-title">待播队列 <b id="queueCount">0</b></span>
+        <button class="mini-btn" id="clearQueueBtn">清空队列</button>
+      </div>
+      <div class="queue" id="queueList"></div>
+    </section>
+
+    <!-- 右：热键 + 音乐库 -->
+    <section class="panel side">
+      <div class="panel-head">
+        <span class="panel-title">热键</span>
+        <span class="panel-note">点击叠加播出 · 数字键 1-0</span>
+      </div>
+      <div class="hotkeys" id="hotkeys"></div>
+
+      <div class="panel-head lib-head">
+        <span class="panel-title">音乐库</span>
+        <span class="panel-note" id="musicCount">未载入</span>
+      </div>
+      <div class="library-tools">
+        <button class="tool-btn primary" id="pickFolderBtn">选择音乐文件夹</button>
+        <button class="tool-btn" id="pickFilesBtn">选择音乐文件</button>
+        <input type="file" id="folderInput" webkitdirectory multiple hidden>
+        <input type="file" id="filesInput" multiple accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" hidden>
+      </div>
+      <input type="search" id="musicSearch" class="search" placeholder="搜索歌曲标题…" autocomplete="off">
+      <div class="library" id="libraryList"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- 电台设置弹窗 -->
+<div class="modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span class="modal-title" id="settingsTitle">电台设置</span>
+      <button class="modal-close" id="settingsClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <label class="field"><span>台名</span><input id="setStation" maxlength="20" autocomplete="off"></label>
+      <label class="field"><span>频率</span><input id="setFreq" maxlength="12" autocomplete="off"></label>
+      <label class="field"><span>呼号</span><input id="setCallsign" maxlength="12" autocomplete="off"></label>
+      <label class="field"><span>主播名</span><input id="setHost" maxlength="16" autocomplete="off"></label>
+      <label class="field"><span>节目名</span><input id="setShow" maxlength="24" autocomplete="off"></label>
+
+      <div class="shortcut-box">
+        <div class="shortcut-title">快捷键与操作</div>
+        <div class="shortcut-grid">
+          <span>1 – 9、0</span><span>立即叠加播出对应热键（不打断正在播放的）</span>
+          <span>X</span><span>切歌：切掉当前正在播放的（音乐、飞镖、广告、台呼都有效）</span>
+          <span>空格（按住）</span><span>推起话筒说话，松开拉下</span>
+          <span>双击推子帽</span><span>该推子归零（0 dB）</span>
+          <span>拖动进度条</span><span>跳转到当前播放项的位置</span>
+          <span>29:41 / 59:41</span><span>半点 / 整点序列：3 秒内把除报时外的类型推子拉到 −∞ → 九点台呼（推子随即复位）→ 报时（期间锁定点播）</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="settingsReset">恢复默认</button>
+      <div class="modal-foot-right">
+        <button class="ghost-btn" id="settingsCancel">取消</button>
+        <button class="primary-btn" id="settingsSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 时间设置弹窗 -->
+<div class="modal hidden" id="timeModal" role="dialog" aria-modal="true" aria-labelledby="timeTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span class="modal-title" id="timeTitle">时间设置</span>
+      <button class="modal-close" id="timeClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <label class="check-row"><input type="checkbox" id="virtToggle"><span>开启虚拟时间模式</span></label>
+      <label class="field"><span>当前时间</span><input type="time" id="virtTime" step="1"></label>
+      <div class="quick-row">
+        <button class="mini-btn" id="virtJump29">跳到 29:38</button>
+        <button class="mini-btn" id="virtJump59">跳到 59:38</button>
+      </div>
+      <div class="hint-text">开启后，时钟与整点序列（每小时 29:41 半点、59:41 整点）全部按虚拟时间计算并继续走时；关闭则回到系统真实时间。虚拟时间不写入本地存储，刷新页面后恢复真实时间。</div>
+    </div>
+    <div class="modal-foot">
+      <span></span>
+      <div class="modal-foot-right">
+        <button class="ghost-btn" id="timeCancel">取消</button>
+        <button class="primary-btn" id="timeApply">应用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
