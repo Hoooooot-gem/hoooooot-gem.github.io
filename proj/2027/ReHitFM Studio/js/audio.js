@@ -339,32 +339,40 @@
       });
     }
 
+    /* 并行加载全部内置音频：每个文件独立 fetch/decode，最后按清单顺序组装 */
     async loadBuiltin(onProgress) {
       const list = FM.BUILTIN;
       let done = 0;
-      const elements = [];
-      const errors = [];
-      for (const item of list) {
+      const results = await Promise.all(list.map(async (item) => {
         try {
           const res = await fetch('audio/' + encodeURIComponent(item.file));
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const arr = await res.arrayBuffer();
           const buffer = await this.decodeArrayBuffer(arr);
-          elements.push({
-            id: item.id,
-            title: item.title,
-            cat: item.cat,
-            file: item.file,
-            source: 'builtin',
-            buffer,
-            duration: buffer.duration,
-          });
+          return {
+            element: {
+              id: item.id,
+              title: item.title,
+              cat: item.cat,
+              file: item.file,
+              source: 'builtin',
+              buffer,
+              duration: buffer.duration,
+            },
+          };
         } catch (err) {
-          errors.push({ file: item.file, message: err && err.message ? err.message : String(err) });
+          return { error: { file: item.file, message: err && err.message ? err.message : String(err) } };
+        } finally {
+          done++;
+          if (typeof onProgress === 'function') onProgress(done, list.length, item);
         }
-        done++;
-        if (typeof onProgress === 'function') onProgress(done, list.length, item);
-      }
+      }));
+      const elements = [];
+      const errors = [];
+      results.forEach((r) => {
+        if (r.element) elements.push(r.element);
+        else if (r.error) errors.push(r.error);
+      });
       return { elements, errors };
     }
   }
