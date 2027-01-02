@@ -344,8 +344,10 @@
       const list = FM.BUILTIN;
       let done = 0;
       const results = await Promise.all(list.map(async (item) => {
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 60000) : 0;
         try {
-          const res = await fetch('audio/' + encodeURIComponent(item.file));
+          const res = await fetch('audio/' + encodeURIComponent(item.file), ctrl ? { signal: ctrl.signal } : undefined);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const arr = await res.arrayBuffer();
           const buffer = await this.decodeArrayBuffer(arr);
@@ -363,6 +365,7 @@
         } catch (err) {
           return { error: { file: item.file, message: err && err.message ? err.message : String(err) } };
         } finally {
+          if (timer) clearTimeout(timer);
           done++;
           if (typeof onProgress === 'function') onProgress(done, list.length, item);
         }

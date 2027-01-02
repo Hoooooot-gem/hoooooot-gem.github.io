@@ -561,6 +561,9 @@
       if (handlers.onApplyTime) handlers.onApplyTime(info);
     });
 
+    const loaderRetry = $('loaderRetry');
+    if (loaderRetry) loaderRetry.addEventListener('click', () => location.reload());
+
     window.addEventListener('resize', resizeMeters);
   }
 
@@ -633,6 +636,10 @@
     $('brandStation').textContent = s.stationName || '';
     $('brandShow').textContent = showLine();
     document.title = (s.stationName || '电台') + ' · 直播间';
+    const lf = $('loaderFreq');
+    const ls = $('loaderStation');
+    if (lf) lf.textContent = s.frequency || '';
+    if (ls) ls.textContent = (s.stationName || '') + ' · 直播间';
   }
 
   function fillSettingsForm(s) {
@@ -890,6 +897,118 @@
     for (let i = 0; i < segs.length; i++) segs[i].classList.toggle('on', i < lit);
   }
 
+  /* ================= 加载进度（站点自己的进度条，走完才开放主页面） ================= */
+
+  const loader = { target: 0, shown: 0, raf: 0, completeCb: null, revealing: false };
+
+  function loaderRender() {
+    const pct = Math.round(loader.shown * 100);
+    const fill = $('loaderFill');
+    const pctEl = $('loaderPct');
+    const el = $('loader');
+    if (fill) fill.style.width = (loader.shown * 100).toFixed(2) + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (el) el.setAttribute('aria-valuenow', String(pct));
+  }
+
+  /* 进度按帧逼近目标值：目标跳变时条也是平滑走过去的，不会一格一格闪 */
+  function loaderFrame() {
+    loader.raf = 0;
+    const diff = loader.target - loader.shown;
+    if (diff > 0) {
+      loader.shown = Math.min(loader.target, loader.shown + Math.max(diff * 0.16, 0.0015));
+      loaderRender();
+    }
+    const remain = loader.target - loader.shown;
+    if (remain > 0.0002) {
+      loader.raf = requestAnimationFrame(loaderFrame);
+      return;
+    }
+    if (loader.target >= 1) {
+      /* 到 100%：先钉在 1 再触发完成回调，避免浮点残差卡在 99.98% */
+      if (loader.shown < 1) {
+        loader.shown = 1;
+        loaderRender();
+      }
+      if (loader.completeCb) {
+        const cb = loader.completeCb;
+        loader.completeCb = null;
+        cb();
+      }
+    }
+  }
+
+  function loaderKick() {
+    if (!loader.raf) loader.raf = requestAnimationFrame(loaderFrame);
+  }
+
+  function loaderStart() {
+    const el = $('loader');
+    if (!el) return;
+    el.classList.remove('hidden', 'is-done', 'is-error');
+    document.body.classList.add('is-loading');
+    const app = $('app');
+    if (app) app.setAttribute('inert', '');
+    const hint = $('loaderHint');
+    if (hint) hint.classList.remove('hidden');
+    const st = $('loaderStatus');
+    if (st) st.textContent = '正在启动音频引擎…';
+    loader.target = 0.02;
+    loader.shown = 0;
+    loader.completeCb = null;
+    loader.revealing = false;
+    loaderRender();
+    loaderKick();
+  }
+
+  function loaderSet(frac, text) {
+    if (loader.revealing) return;
+    const f = clamp(frac, 0, 0.97);
+    if (f > loader.target) loader.target = f;
+    if (text != null) {
+      const st = $('loaderStatus');
+      if (st) st.textContent = text;
+    }
+    loaderKick();
+  }
+
+  /* 进度走到 100% 后解除主页面锁定并淡出进度条，Promise 在开放的那一刻 resolve */
+  function loaderComplete() {
+    return new Promise((resolve) => {
+      const el = $('loader');
+      const app = $('app');
+      const reveal = () => {
+        const stDone = $('loaderStatus');
+        if (stDone) stDone.textContent = '就绪 · 正在开放直播间';
+        if (el) el.classList.add('is-done');
+        document.body.classList.remove('is-loading');
+        if (app) app.removeAttribute('inert');
+        resizeMeters();
+        resolve();
+        if (el) setTimeout(() => el.classList.add('hidden'), 240);
+      };
+      if (!el) { reveal(); return; }
+      const st = $('loaderStatus');
+      if (st) st.textContent = '正在完成载入…';
+      loader.revealing = true;
+      loader.target = 1;
+      loader.completeCb = reveal;
+      loaderKick();
+    });
+  }
+
+  function loaderError(msg) {
+    const el = $('loader');
+    const st = $('loaderStatus');
+    if (st) st.textContent = msg || '载入失败';
+    if (el) el.classList.add('is-error');
+    const hint = $('loaderHint');
+    if (hint) hint.classList.add('hidden');
+    if (loader.raf) { cancelAnimationFrame(loader.raf); loader.raf = 0; }
+    loader.completeCb = null;
+    loader.revealing = true;
+  }
+
   function toast(text, warn) {
     const box = $('toasts');
     const t = document.createElement('div');
@@ -924,6 +1043,10 @@
     setMusic,
     setLibraryProgress,
     updateMeters,
+    loaderStart,
+    loaderSet,
+    loaderComplete,
+    loaderError,
     toast,
     openSettings,
     closeSettings,

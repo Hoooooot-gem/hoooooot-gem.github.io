@@ -7,9 +7,31 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Crect x='26' y='26' width='12' height='12' fill='%23ff8a1f'/%3E%3Cpath d='M20 20a17 17 0 0 0 0 24M44 20a17 17 0 0 1 0 24' fill='none' stroke='%23ff8a1f' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="is-loading">
 
-<div id="app" class="app">
+<!-- 加载进度：站点自己的进度条，走完才开放主页面（内联在 HTML 里，脚本还没执行就能先画出来） -->
+<div class="loader" id="loader" role="progressbar" aria-label="直播间加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="loader-box">
+    <div class="loader-top">
+      <span class="loader-freq" id="loaderFreq">FM 98.7</span>
+      <span class="loader-station" id="loaderStation">夜航电台 · 直播间</span>
+    </div>
+    <div class="loader-sub">ON AIR STUDIO · 正在接通直播间</div>
+    <div class="loader-bar">
+      <div class="loader-fill" id="loaderFill"></div>
+      <div class="loader-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="loader-meta">
+      <span class="loader-status" id="loaderStatus" aria-live="polite">正在准备直播间…</span>
+      <span class="loader-pct" id="loaderPct">0%</span>
+    </div>
+    <div class="loader-hint" id="loaderHint">正在载入台呼、飞镖、广告、报时共 10 段音频，载入完成后自动开放直播间</div>
+    <button class="loader-retry" id="loaderRetry" type="button">重新载入</button>
+    <noscript><div class="loader-noscript">直播间需要启用 JavaScript 才能载入，请在浏览器设置中允许后刷新。</div></noscript>
+  </div>
+</div>
+
+<div id="app" class="app" inert>
 
   <header class="topbar">
     <div class="topbar-left">

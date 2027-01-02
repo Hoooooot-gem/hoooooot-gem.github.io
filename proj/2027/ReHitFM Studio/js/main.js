@@ -43,6 +43,7 @@
     musicSeq: 0,
     micState: 'pending',        // 'pending' | 'connected' | 'failed'
     startedAt: 0,
+    ready: false,               // 加载进度走完、主页面开放后才为 true（期间所有操作无效）
   };
 
   let pttActive = false;
@@ -339,7 +340,7 @@
   }
 
   function checkSequence() {
-    if (!state.engine || state.lock.active) return;
+    if (!state.engine || !state.ready || state.lock.active) return;
     const now = nowMs();
     if (now < nextSeqAt) return;
     const scheduled = nextSeqAt;
@@ -760,7 +761,7 @@
   };
 
   window.addEventListener('keydown', (e) => {
-    if (!state.engine) return;
+    if (!state.engine || !state.ready) return;
     if (e.key === 'Escape') {
       if (UI.isModalOpen()) {
         UI.closeSettings();
@@ -792,8 +793,8 @@
 
   window.addEventListener('keyup', (e) => {
     if (e.code !== 'Space') return;
-    if (state.engine && !UI.isModalOpen()) e.preventDefault();
-    pttUp();
+    if (state.engine && state.ready && !UI.isModalOpen()) e.preventDefault();
+    if (state.ready) pttUp();
   });
 
   /* 浏览器要求用户手势后才能出声：第一次点击/按键时恢复音频上下文 */
@@ -829,6 +830,9 @@
     UI.resizeMeters();
     requestAnimationFrame(() => UI.resizeMeters());
 
+    /* 先亮出站点自己的进度条：主页面锁定，进度走完才开放 */
+    UI.loaderStart();
+
     requestAnimationFrame(frame);
     setInterval(checkSequence, 250);
 
@@ -836,13 +840,16 @@
       state.engine = new FM.AudioEngine();
       await state.engine.init();
     } catch (err) {
-      UI.toast('音频系统启动失败：' + (err && err.message ? err.message : err), true);
+      UI.loaderError('音频系统启动失败：' + (err && err.message ? err.message : err));
       return;
     }
 
-    const result = await state.engine.loadBuiltin();
+    UI.loaderSet(0.04, '正在连接音频…');
+    const result = await state.engine.loadBuiltin((done, total, item) => {
+      UI.loaderSet(0.04 + 0.92 * (done / total), '正在载入 ' + item.title + ' · ' + done + ' / ' + total);
+    });
     if (!result.elements.length) {
-      UI.toast('音频文件读取失败：请通过本地服务器或 https 访问本页面', true);
+      UI.loaderError('音频文件读取失败，请检查网络后重新载入');
       return;
     }
 
@@ -851,10 +858,6 @@
     UI.renderHotkeys(result.elements);
     UI.renderQueue(state.queue);
     applyFaders();
-
-    if (result.errors.length) {
-      UI.toast('有 ' + result.errors.length + ' 个音频读取失败：' + result.errors.map((e) => e.file).join('、'), true);
-    }
 
     /* 调试钩子：供自动化测试读取内部状态与触发序列 */
     FM.debug = {
@@ -865,6 +868,15 @@
       setNextSeqAt(ts) { nextSeqAt = ts; },
       nowMs,
     };
+
+    /* 进度走到 100% 后淡出进度条、开放主页面 */
+    await UI.loaderComplete();
+    state.ready = true;
+    UI.resizeMeters();
+
+    if (result.errors.length) {
+      UI.toast('有 ' + result.errors.length + ' 个音频读取失败：' + result.errors.map((e) => e.file).join('、'), true);
+    }
 
     /* 麦克风后台请求，不阻塞界面 */
     connectMic(false);
